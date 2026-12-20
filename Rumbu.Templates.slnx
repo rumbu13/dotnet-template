@@ -4,4 +4,5 @@
     <File Path=".github/workflows/publish.yml" />
   </Folder>
   <Project Path="Rumbu.Templates.csproj" />
+  <Project Path="build/Rumbu.Build/Rumbu.Build.csproj" />
 </Solution>

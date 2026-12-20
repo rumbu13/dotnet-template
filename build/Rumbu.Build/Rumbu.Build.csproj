@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Shared build settings for every repo. Repos get it via GlobalPackageReference in Directory.Packages.props. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <PackageId>Rumbu.Build</PackageId>
+    <Description>Shared build settings (nullable, analyzers, CI strictness, package metadata).</Description>
+    <Authors>rumbu13</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MinVer" Version="8.0.0" PrivateAssets="all" />
+    <None Include="build/**" Pack="true" PackagePath="build/%(RecursiveDir)" />
+  </ItemGroup>
+</Project>

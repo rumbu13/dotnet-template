@@ -5,6 +5,8 @@
   <ItemGroup>
     <!-- Versions every project from git tags (v1.2.3) -->
     <GlobalPackageReference Include="MinVer" Version="8.0.0" />
+    <!-- Shared build settings; Dependabot bumps it like any other package -->
+    <GlobalPackageReference Include="Rumbu.Build" Version="0.1.0" />
   </ItemGroup>
   <ItemGroup>
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />

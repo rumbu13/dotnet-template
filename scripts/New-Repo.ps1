@@ -14,8 +14,9 @@ Set-Location $root
 gh repo create $Name --private --clone
 Set-Location $dir
 
-# CI reads your GitHub packages with this token
+# CI and Dependabot read your GitHub packages with this token
 gh secret set NUGET_READ_TOKEN --body $env:GITHUB_NUGET_TOKEN
+gh secret set NUGET_READ_TOKEN --app dependabot --body $env:GITHUB_NUGET_TOKEN
 
 dotnet new "repo-$Template" -n $Name
 git add -A

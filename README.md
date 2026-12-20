@@ -7,7 +7,8 @@
 | Library repo | `repo-lib` | library + xUnit v3 tests, CI publishes to GitHub Packages on tag, push scripts for homelab and GitHub |
 | App repo | `repo-app` | console app + xUnit v3 tests, CI publishes win/linux/macOS single-file zips |
 
-Both share `shared/` (Microsoft `.editorconfig`, `Directory.Build.props/.targets`, central package versions, MinVer, `nuget.config`, `Release.ps1`, `Dev.ps1`, MIT license).
+Both share `shared/` (Microsoft `.editorconfig`, `Directory.Build.props/.targets`, central package versions, MinVer, `nuget.config`, Dependabot, `Release.ps1`, `Dev.ps1`, MIT license).
+Build settings (nullable, analyzers, CI strictness, package metadata) live in one package, `Rumbu.Build` (`build/Rumbu.Build`). Change them there, release this repo, and Dependabot opens a PR in every repo to take the new version.
 Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
 
 ## One-time machine setup
@@ -69,10 +70,13 @@ Ship: **Tools > Release** in the library, bump its version in the app's `Directo
 ## Maintaining the templates
 
 - Edit files under `templates/` or `shared/`, commit, push.
-- Publish: **Tools > Release** in this repo, type a version. CI packs `Rumbu.Templates` to GitHub Packages. Then `dotnet new update` on your machine.
+- Publish: **Tools > Release** in this repo, type a version. CI packs `Rumbu.Templates` and `Rumbu.Build` to GitHub Packages. Then `dotnet new update` on your machine.
+- New template repos reference `Rumbu.Build` at the version in `shared/Directory.Packages.props`; bump it there after a release.
 - Test locally: `dotnet pack -o artifacts` then `dotnet new install .\artifacts\Rumbu.Templates.<version>.nupkg --force`.
 
 ## Guesses to verify
+
+- Dependabot reads your GitHub Packages with the `NUGET_READ_TOKEN` Dependabot secret (New repo sets it). The homelab source in `nuget.config` may make Dependabot log warnings; harmless if PRs still arrive.
 
 - Package versions (MinVer 8.0.0, xunit.v3 4.0.0, xunit.runner.visualstudio 3.1.5, Microsoft.NET.Test.Sdk 18.0.1) and SDK `11.0.100`. Update in `shared/`.
 - Workflow 3: VS passes `SolutionName` to restore and build. If the reference does not switch, tell me.
