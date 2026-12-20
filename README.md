@@ -49,7 +49,7 @@ Repos sit side by side in `C:\git`. The app keeps a normal `<PackageReference In
 ## Notes
 
 - Own package prefixes (`Rumbu.*`, `Serenity.*`, `Tranquility.*`) come only from your feeds; add more in `shared/nuget.config`.
-- GitHub CI can't reach homelab; it restores your packages from GitHub Packages (New repo sets the repo secret from your token).
+- GitHub CI can't reach homelab; it restores your packages from GitHub Packages.
 - Token renewal (only if you gave it an expiry): delete the `NUGET_READ_TOKEN` user env var, run `Setup.ps1` again, and update the secret in each repo.
 - Changing templates: edit, commit, push, then run `Setup.ps1` again.
 - Changing `Rumbu.Build`: edit `build/Rumbu.Build`, `pwsh scripts\Release.ps1 -Version x.y.z` here; Dependabot updates your repos.
