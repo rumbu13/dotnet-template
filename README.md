@@ -11,18 +11,19 @@ Both share `shared/` (Microsoft `.editorconfig`, `Directory.Build.props/.targets
 Build settings (nullable, analyzers, CI strictness, package metadata) live in one package, `Rumbu.Build` (`build/Rumbu.Build`). Change them there, release this repo, and Dependabot opens a PR in every repo to take the new version.
 Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
 
-## One-time machine setup
+## One-time machine setup (per PC)
 
-1. GitHub > Settings > Developer settings > Personal access tokens (classic) > token with `write:packages` (includes read).
-2. VS: **View > Terminal**, run once (stored encrypted in your user NuGet config):
+1. Install GitHub CLI: `winget install GitHub.cli`, then sign in with package access:
+   `gh auth login --scopes read:packages,write:packages`
+2. VS: **View > Terminal** (PowerShell), run once:
    ```
-   dotnet nuget add source https://nuget.pkg.github.com/rumbu13/index.json -n github -u rumbu13 -p <PAT>
+   dotnet nuget add source https://nuget.pkg.github.com/rumbu13/index.json -n github -u rumbu13 -p (gh auth token)
    dotnet nuget add source https://nuget.rumbu.ro/v3/index.json -n homelab
    setx HOMELAB_NUGET_API_KEY <BaGet ApiKey>
-   setx GITHUB_NUGET_TOKEN <PAT>
    ```
-3. Install GitHub CLI: `winget install GitHub.cli`, then `gh auth login`.
-4. Clone this repo next to your other repos, e.g. `C:\src\dotnet-template`. First time only, in its folder: `pwsh scripts\Release.ps1 -Version 0.1.0`, then wait for the `publish` action to finish on GitHub.
+   No PAT to create or copy: GitHub CLI's token is used everywhere.
+3. Clone this repo next to your other repos, e.g. `C:\src\dotnet-template`.
+4. First time ever (not per PC), in that folder: `pwsh scripts\Release.ps1 -Version 0.1.0`, then wait for the `publish` action on GitHub.
 5. Install the templates: `dotnet new install Rumbu.Templates` (update later: `dotnet new update`).
 6. VS: **Tools > External Tools... > Add** five times (check **Use Output window** on all):
 
@@ -76,7 +77,7 @@ Ship: **Tools > Release** in the library, bump its version in the app's `Directo
 
 ## Guesses to verify
 
-- Dependabot reads your GitHub Packages with the `NUGET_READ_TOKEN` Dependabot secret (New repo sets it). The homelab source in `nuget.config` may make Dependabot log warnings; harmless if PRs still arrive.
+- Dependabot reads your GitHub Packages with the `NUGET_READ_TOKEN` Dependabot secret (New repo sets it from `gh auth token`; if you ever log out of GitHub CLI, re-run `gh secret set` in each repo). The homelab source in `nuget.config` may make Dependabot log warnings; harmless if PRs still arrive.
 
 - Package versions (MinVer 8.0.0, xunit.v3 4.0.0, xunit.runner.visualstudio 3.1.5, Microsoft.NET.Test.Sdk 18.0.1) and SDK `11.0.100`. Update in `shared/`.
 - Workflow 3: VS passes `SolutionName` to restore and build. If the reference does not switch, tell me.

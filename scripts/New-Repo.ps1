@@ -1,6 +1,6 @@
 #Requires -Version 7
 # Creates a private GitHub repo from a repo template, next to this repo, and opens it in VS.
-# Needs: GitHub CLI (winget install GitHub.cli, then gh auth login), templates installed, GITHUB_NUGET_TOKEN set.
+# Needs: GitHub CLI (winget install GitHub.cli, then gh auth login), templates installed.
 param(
     [Parameter(Mandatory)][ValidateSet('lib', 'app')][string]$Template,
     [Parameter(Mandatory)][string]$Name
@@ -14,9 +14,10 @@ Set-Location $root
 gh repo create $Name --private --clone
 Set-Location $dir
 
-# CI and Dependabot read your GitHub packages with this token
-gh secret set NUGET_READ_TOKEN --body $env:GITHUB_NUGET_TOKEN
-gh secret set NUGET_READ_TOKEN --app dependabot --body $env:GITHUB_NUGET_TOKEN
+# CI and Dependabot read your GitHub packages with your GitHub CLI token
+$token = gh auth token
+gh secret set NUGET_READ_TOKEN --body $token
+gh secret set NUGET_READ_TOKEN --app dependabot --body $token
 
 dotnet new "repo-$Template" -n $Name
 git add -A
