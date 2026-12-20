@@ -23,13 +23,14 @@ Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
 3. Install the templates: `dotnet new install Serenity.Templates` (update later: `dotnet new update`).
 4. Install GitHub CLI: `winget install GitHub.cli`, then `gh auth login`.
 5. Clone this repo next to your other repos, e.g. `C:\src\dotnet-template`.
-6. VS: **Tools > External Tools... > Add** four times (check **Use Output window** on all):
+6. VS: **Tools > External Tools... > Add** five times (check **Use Output window** on all):
 
    | Title | Command | Arguments | Initial directory | Extra |
    |---|---|---|---|---|
    | `New repo` | `pwsh.exe` | `-NoProfile -File "C:\src\dotnet-template\scripts\New-Repo.ps1"` | | check **Prompt for arguments** |
    | `Release` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Release.ps1" -Version` | `$(SolutionDir)` | check **Prompt for arguments** |
    | `Push to homelab` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Push.ps1" -Source homelab` | `$(SolutionDir)` | |
+   | `Work with library` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Dev.ps1" -Library` | `$(SolutionDir)` | check **Prompt for arguments** |
    | `Push to GitHub` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Push.ps1" -Source github` | `$(SolutionDir)` | |
 
 7. Restart VS.
@@ -55,29 +56,15 @@ Release: **Tools > Release**, type `1.0.0`. CI creates a GitHub Release with win
 
 ## Workflow 3: app + library together
 
-Clone both repos side by side, e.g. `C:\src\MyTool` and `C:\src\Serenity.Foo`.
-Opening `MyTool.slnx` uses the NuGet package; opening `MyTool.Dev.slnx` uses the library project. Nothing to switch back; CI always uses the package.
+Repos are cloned side by side, e.g. `C:\src\MyTool` and `C:\src\Serenity.Foo`. The app keeps a normal `<PackageReference Include="Serenity.Foo" />`.
 
-Once per app:
-1. In `src\MyTool\MyTool.csproj`, replace `<PackageReference Include="Serenity.Foo" />` with:
-   ```xml
-   <PropertyGroup>
-     <FooProject>$(MSBuildThisFileDirectory)..\..\..\Serenity.Foo\src\Serenity.Foo\Serenity.Foo.csproj</FooProject>
-     <UseLocalFoo Condition="'$(SolutionName)' == 'MyTool.Dev' and Exists('$(FooProject)')">true</UseLocalFoo>
-   </PropertyGroup>
-   <ItemGroup Condition="'$(UseLocalFoo)' == 'true'">
-     <ProjectReference Include="$(FooProject)" />
-   </ItemGroup>
-   <ItemGroup Condition="'$(UseLocalFoo)' != 'true'">
-     <PackageReference Include="Serenity.Foo" />
-   </ItemGroup>
-   ```
-2. VS: **File > Save MyTool.slnx As...** > `MyTool.Dev.slnx`.
-3. With `MyTool.Dev.slnx` open: right-click solution > **Add > Existing Project** > `..\Serenity.Foo\src\Serenity.Foo\Serenity.Foo.csproj`.
-4. Commit both `.slnx` files.
+Start: in the app, **Tools > Work with library**, type `Serenity.Foo` (several: `Serenity.Foo,Serenity.Bar`), OK.
+The script creates `MyTool.Dev.slnx` (local only, git-ignored), adds the library project to it, and opens it.
+In a `*.Dev` solution, `Directory.Build.targets` turns each package that has a sibling repo into a project reference. Edit and debug both, commit each repo from **Git Changes**.
 
-Daily: open `MyTool.Dev.slnx`, edit and debug app and library together, commit each repo from **Git Changes** (VS shows both repos).
-Ship: release the library (**Tools > Release** in the library), bump its version in the app's `Directory.Packages.props`, release the app.
+Back to normal: open `MyTool.slnx`. It uses the package again; CI always does.
+
+Ship: **Tools > Release** in the library, bump its version in the app's `Directory.Packages.props`, **Tools > Release** in the app.
 
 ## Maintaining the templates
 
@@ -88,7 +75,7 @@ Ship: release the library (**Tools > Release** in the library), bump its version
 ## Guesses to verify
 
 - Package versions (MinVer 8.0.0, xunit.v3 4.0.0, xunit.runner.visualstudio 3.1.5, Microsoft.NET.Test.Sdk 18.0.1) and SDK `11.0.100`. Update in `shared/`.
-- Workflow 3: VS passes `SolutionName` to restore. If the reference does not switch, tell me.
+- Workflow 3: VS passes `SolutionName` to restore and build. If the reference does not switch, tell me.
 - Templates may also show in VS **File > New > Project** (search "Serenity"); the terminal command is the reliable path because it writes into the cloned repo root.
 - If `nuget.rumbu.ro` is not reachable from the internet, GitHub-hosted runners cannot restore homelab-only packages, so CI must not need them.
 - nuget.org has public `Serenity.*` and `Smart.*` packages. `nuget.config` maps those prefixes to your feeds only, so pick names not on nuget.org.

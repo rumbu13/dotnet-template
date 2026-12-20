@@ -10,7 +10,8 @@ $key = if ($Source -eq 'github') { $env:GITHUB_NUGET_TOKEN } else { $env:HOMELAB
 if (-not $key) { throw "API key for '$Source' is not set. See the templates README, one-time setup." }
 
 Remove-Item artifacts -Recurse -Force -ErrorAction SilentlyContinue
-dotnet pack -c Release -o artifacts
+$sln = Get-ChildItem *.slnx -Exclude *.Dev.slnx | Select-Object -First 1
+dotnet pack $sln -c Release -o artifacts
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
 dotnet nuget push 'artifacts/*.nupkg' --source $Source --api-key $key --skip-duplicate

@@ -4,5 +4,5 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <!-- Mixed workflow: see "App + library together" in the templates README. -->
+  <!-- Mixed workflow: see "Workflow 3" in the dotnet-template README. -->
 </Project>
