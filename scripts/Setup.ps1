@@ -4,6 +4,12 @@
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true   # stop when dotnet/git fail
 Set-Location (Join-Path $PSScriptRoot '..')
+# Pick up values saved by an earlier run even if this terminal was opened before it
+foreach ($n in 'HOMELAB_NUGET_API_KEY', 'NUGET_READ_TOKEN') {
+    if (-not [Environment]::GetEnvironmentVariable($n)) {
+        [Environment]::SetEnvironmentVariable($n, [Environment]::GetEnvironmentVariable($n, 'User'))
+    }
+}
 
 # 1. Homelab feed (anonymous read) + push key
 if (-not (dotnet nuget list source | Select-String 'nuget.rumbu.ro')) {
@@ -12,6 +18,7 @@ if (-not (dotnet nuget list source | Select-String 'nuget.rumbu.ro')) {
 if (-not $env:HOMELAB_NUGET_API_KEY) {
     $key = Read-Host 'BaGet ApiKey (from its appsettings.json)'
     [Environment]::SetEnvironmentVariable('HOMELAB_NUGET_API_KEY', $key, 'User')
+    $env:HOMELAB_NUGET_API_KEY = $key
 }
 
 # 2. GitHub Packages: read token (classic, read:packages), stored for NuGet and for New repo
