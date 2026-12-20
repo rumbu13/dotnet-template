@@ -488,3 +488,4 @@ $RECYCLE.BIN/
 
 # Mixed workflow solution (local only)
 *.Dev.slnx
+Dev.local.targets

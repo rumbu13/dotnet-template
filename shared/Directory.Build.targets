@@ -1,20 +1,9 @@
 <Project>
   <!--
-    Mixed workflow: when the open solution is *.Dev.slnx, every PackageReference that matches
-    a sibling repo (..\<Name>\src\<Name>\<Name>.csproj) becomes a ProjectReference.
-    Any other solution, and CI, uses the NuGet packages.
+    Mixed workflow: "Tools > Work with library" (scripts\Dev.ps1) writes Dev.local.targets (git-ignored),
+    which swaps the library's PackageReference for a ProjectReference.
+    It only applies when the open solution is *.Dev.slnx; any other solution, and CI, use the NuGet packages.
   -->
-  <PropertyGroup>
-    <ReposRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))</ReposRoot>
-  </PropertyGroup>
-
-  <ItemGroup Condition="$(SolutionName.EndsWith('.Dev'))">
-    <_SiblingProject Include="$(ReposRoot)\*\src\*\*.csproj" />
-    <_SiblingName Include="@(_SiblingProject->'%(Filename)')" />
-    <_PackageNotLocal Include="@(PackageReference)" Exclude="@(_SiblingName)" />
-    <_PackageLocal Include="@(PackageReference)" Exclude="@(_PackageNotLocal)" />
-
-    <PackageReference Remove="@(_PackageLocal)" />
-    <ProjectReference Include="@(_PackageLocal->'$(ReposRoot)\%(Identity)\src\%(Identity)\%(Identity).csproj')" />
-  </ItemGroup>
+  <Import Project="$(MSBuildThisFileDirectory)Dev.local.targets"
+          Condition="$(SolutionName.EndsWith('.Dev')) and Exists('$(MSBuildThisFileDirectory)Dev.local.targets')" />
 </Project>
