@@ -28,7 +28,7 @@ Versions come from git tags (`v1.2.0`) via MinVer; never edit a version. Build s
 
 ## Library
 
-- New: **File > New > Project** > **Library repo**, name `Serenity.Foo`, location `C:\git`. Then **Git > Create Git Repository**: *Local only*, or *GitHub* + *Private* > **Create and Push**.
+- New: **File > New > Project** > **Library repo**, name `Serenity.Foo`, location `C:\git`, tick **Place solution and project in the same directory**. Then **Git > Create Git Repository**: *Local only*, or *GitHub*, repository name `serenity-foo` (lowercase-dash), *Private* > **Create and Push**.
 - Daily: code, test, commit, push. CI builds and tests.
 - Release: **Tools > Release**, `1.2.0`. Tags and pushes; CI publishes `Serenity.Foo 1.2.0` to GitHub Packages, and the script pushes it to homelab.
 - Prerelease: **Tools > Push to homelab** (e.g. `1.2.1-alpha.0.3`).
