@@ -1,8 +1,14 @@
-# Weekly PRs for NuGet packages from nuget.org (one grouped PR) and monthly for GitHub Actions.
+# Weekly PRs for NuGet packages (one grouped PR) and monthly for GitHub Actions.
 version: 2
+registries:
+  github:
+    type: nuget-feed
+    url: https://nuget.pkg.github.com/rumbu13/index.json
+    token: ${{secrets.NUGET_READ_TOKEN}}
 updates:
   - package-ecosystem: nuget
     directory: /
+    registries: [github]
     schedule:
       interval: weekly
     groups:

@@ -1,5 +1,6 @@
 #Requires -Version 7
-# Tags HEAD as v<Version> and pushes it. Libraries are also pushed to homelab; apps get a GitHub Release from CI.
+# Tags HEAD as v<Version> and pushes it. CI then publishes (library -> GitHub Packages, app -> GitHub Release).
+# Libraries are also pushed to homelab from this PC.
 param([Parameter(Mandatory)][string]$Version)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true   # stop when git/dotnet fail
@@ -11,4 +12,4 @@ git push
 git tag "v$Version"
 git push origin "v$Version"
 if (Test-Path scripts/Push.ps1) { & ./scripts/Push.ps1 }
-Write-Host "Released v$Version."
+Write-Host "Released v$Version. CI publishes to GitHub."

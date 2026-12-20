@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write   # create releases
+  packages: read    # restore from GitHub Packages
 
 jobs:
   build:
@@ -21,9 +22,16 @@ jobs:
         with:
           global-json-file: global.json
 
-      # CI can't reach homelab, so repos that need homelab packages can't build here.
       - name: Drop homelab feed (not reachable from GitHub)
         run: dotnet nuget remove source homelab --configfile nuget.config
+
+      - name: Auth GitHub Packages
+        run: >
+          dotnet nuget update source rumbu13
+          --username ${{ github.actor }}
+          --password ${{ secrets.NUGET_READ_TOKEN }}
+          --store-password-in-clear-text
+          --configfile nuget.config
 
       - run: dotnet restore
       - run: dotnet build --no-restore -c Release

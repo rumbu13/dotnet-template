@@ -13,7 +13,19 @@ if (-not $env:HOMELAB_NUGET_API_KEY) {
     [Environment]::SetEnvironmentVariable('HOMELAB_NUGET_API_KEY', $key, 'User')
 }
 
-# 2. Templates, installed straight from this clone (no feed, no login)
+# 2. GitHub Packages: read token (classic, read:packages), stored for NuGet and for New repo
+if (-not $env:NUGET_READ_TOKEN) {
+    Write-Host 'Create a token: https://github.com/settings/tokens/new?scopes=read:packages&description=NuGet%20read'
+    $token = Read-Host 'Paste the token'
+    [Environment]::SetEnvironmentVariable('NUGET_READ_TOKEN', $token, 'User')
+    $env:NUGET_READ_TOKEN = $token
+}
+$gh = 'https://nuget.pkg.github.com/rumbu13/index.json'
+$existing = dotnet nuget list source --format short | Select-String $gh
+if ($existing) { dotnet nuget remove source ((dotnet nuget list source | Select-String -Context 1,0 $gh).Context.PreContext[0] -replace '^\s*\d+\.\s*(\S+).*','$1') }
+dotnet nuget add source $gh -n rumbu13 -u rumbu13 -p $env:NUGET_READ_TOKEN
+
+# 3. Templates, installed straight from this clone (no feed, no login)
 git pull --rebase
 Remove-Item artifacts -Recurse -Force -ErrorAction SilentlyContinue
 dotnet pack Rumbu.Templates.csproj -c Release -o artifacts
