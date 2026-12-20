@@ -3,6 +3,7 @@
 # Usage: -Library Contoso.Foo[,Contoso.Bar]
 param([Parameter(Mandatory)][string[]]$Library)
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true   # stop when git/dotnet/gh fail
 $Library = $Library -split "," | ForEach-Object Trim
 Set-Location (Join-Path $PSScriptRoot '..')
 

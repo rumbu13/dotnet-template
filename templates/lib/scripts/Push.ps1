@@ -4,6 +4,7 @@
 #   homelab -> HOMELAB_NUGET_API_KEY env var   github -> GitHub CLI token (gh auth token)
 param([ValidateSet('homelab', 'github')][string]$Source = 'homelab')
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true   # stop when git/dotnet/gh fail
 Set-Location (Join-Path $PSScriptRoot '..')
 
 $key = if ($Source -eq 'github') { gh auth token } else { $env:HOMELAB_NUGET_API_KEY }

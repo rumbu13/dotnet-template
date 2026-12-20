@@ -7,6 +7,7 @@ param(
     [string]$Owner = 'rumbu13'   # GitHub user or org
 )
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true   # stop when git/dotnet/gh fail
 $root = Split-Path (Split-Path $PSScriptRoot)   # folder that holds your repos, side by side
 $dir = Join-Path $root $Name
 if (Test-Path $dir) { throw "$dir already exists." }
