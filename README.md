@@ -16,7 +16,7 @@ Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
 2. VS: **View > Terminal**, run once (stored encrypted in your user NuGet config):
    ```
    dotnet nuget add source https://nuget.pkg.github.com/rumbu13/index.json -n github -u rumbu13 -p <PAT>
-   dotnet nuget add source https://<baget-host>/v3/index.json -n homelab
+   dotnet nuget add source https://nuget.rumbu.ro/v3/index.json -n homelab
    setx HOMELAB_NUGET_API_KEY <BaGet ApiKey>
    ```
 3. Install the templates: `dotnet new install Serenity.Templates` (update later: `dotnet new update`).
@@ -89,8 +89,7 @@ Ship: release the library (**Tools > Release** in the library), bump its version
 ## Guesses to verify
 
 - Package versions (MinVer 8.0.0, xunit.v3 4.0.0, xunit.runner.visualstudio 3.1.5, Microsoft.NET.Test.Sdk 18.0.1) and SDK `11.0.100`. Update in `shared/`.
-- `baget-host` in `shared/nuget.config`: replace with your BaGet host once.
 - Workflow 3: VS passes `SolutionName` to restore. If the reference does not switch, tell me.
 - Templates may also show in VS **File > New > Project** (search "Serenity"); the terminal command is the reliable path because it writes into the cloned repo root.
-- GitHub-hosted runners can't reach the homelab feed, so CI must not need homelab-only packages.
+- If `nuget.rumbu.ro` is not reachable from the internet, GitHub-hosted runners cannot restore homelab-only packages, so CI must not need them.
 - nuget.org has public `Serenity.*` and `Smart.*` packages. `nuget.config` maps those prefixes to your feeds only, so pick names not on nuget.org.
