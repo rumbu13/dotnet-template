@@ -8,7 +8,7 @@
   "identity": "Rumbu.Templates.App",
   "name": "App repo",
   "description": "Console app repo: src + xUnit v3 tests, MinVer, CI release with win/linux/macOS single-file builds.",
-  "shortName": "repo-app",
+  "shortName": "rumbu-app",
   "sourceName": "MyApp",
   "preferNameDirectory": false,
   "tags": {

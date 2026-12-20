@@ -8,7 +8,7 @@
   "identity": "Rumbu.Templates.Library",
   "name": "Library repo",
   "description": "Library repo: src + xUnit v3 tests, MinVer, CI publish to GitHub Packages, push scripts for homelab and GitHub.",
-  "shortName": "repo-lib",
+  "shortName": "rumbu-lib",
   "sourceName": "MyLib",
   "preferNameDirectory": false,
   "tags": {

@@ -4,8 +4,8 @@
 
 | Template | Short name | Creates |
 |---|---|---|
-| Library repo | `repo-lib` | library + xUnit v3 tests, CI publishes to GitHub Packages on tag, push scripts for homelab and GitHub |
-| App repo | `repo-app` | console app + xUnit v3 tests, CI publishes win/linux/macOS single-file zips |
+| Library repo | `rumbu-lib` | library + xUnit v3 tests, CI publishes to GitHub Packages on tag, push scripts for homelab and GitHub |
+| App repo | `rumbu-app` | console app + xUnit v3 tests, CI publishes win/linux/macOS single-file zips |
 
 Both share `shared/` (Microsoft `.editorconfig`, `Directory.Build.props/.targets`, central package versions, MinVer, `nuget.config`, Dependabot, `Release.ps1`, `Dev.ps1`, MIT license).
 Build settings (nullable, analyzers, CI strictness) live in one public nuget.org package, `Rumbu.Build` (`build/Rumbu.Build`), so personal and work repos restore it without a login. Change them there, release this repo, and Dependabot opens a PR in every repo to take the new version.
@@ -22,7 +22,7 @@ Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
    setx HOMELAB_NUGET_API_KEY <BaGet ApiKey>
    ```
    No PAT to create or copy: GitHub CLI's token is used everywhere.
-3. Clone this repo next to your other repos, e.g. `C:\src\dotnet-template`.
+3. Clone this repo next to your other repos, e.g. `C:\git\dotnet-template`.
 4. First time ever (not per PC):
    - nuget.org: sign in, your username > **Trusted Publishing** > add policy: owner `rumbu13`, repository `dotnet-template`, workflow file `publish.yml`.
    - `gh secret set NUGET_USER -R rumbu13/dotnet-template --body <your nuget.org username>`
@@ -32,7 +32,7 @@ Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
 
    | Title | Command | Arguments | Initial directory | Extra |
    |---|---|---|---|---|
-   | `New repo` | `pwsh.exe` | `-NoProfile -File "C:\src\dotnet-template\scripts\New-Repo.ps1"` | | check **Prompt for arguments** |
+   | `New personal repo` | `pwsh.exe` | `-NoProfile -File "C:\git\dotnet-template\scripts\New-Repo.ps1"` | | check **Prompt for arguments** |
    | `Release` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Release.ps1" -Version` | `$(SolutionDir)` | check **Prompt for arguments** |
    | `Work with library` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Dev.ps1" -Library` | `$(SolutionDir)` | check **Prompt for arguments** |
    | `Push to homelab` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Push.ps1" -Source homelab` | `$(SolutionDir)` | |
@@ -42,13 +42,13 @@ Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
 
 ## Work repos (GitHub org)
 
-Add `-Owner <org>` to **Tools > New repo**, e.g. `-Template lib -Name Contoso.Foo -Owner contoso`.
+Add `-Owner <org>` to **Tools > New personal repo**, e.g. `-Template lib -Name Contoso.Foo -Owner contoso`.
 The repo is created in the org, and its `nuget.config`, Dependabot, `Authors` and `LICENSE` point to the org instead of rumbu13.
 Nothing extra per PC: the repo's `github` source points to the org feed and reuses your GitHub CLI credentials (if the org uses SSO, authorize GitHub CLI for it once). Change `LICENSE`/`PackageLicenseExpression` if work code is not MIT.
 
 ## Workflow 1: library
 
-New library: **Tools > New repo**, type `-Template lib -Name Contoso.Foo`, OK.
+New library: **Tools > New personal repo**, type `-Template lib -Name Contoso.Foo`, OK.
 It creates the private GitHub repo `Contoso.Foo` next to your other repos, fills it from the template, pushes, and opens it in VS. Check the name is free on nuget.org first.
 
 Daily: code, **Test > Run All Tests**, commit, push. CI builds and tests every push.
@@ -59,7 +59,7 @@ Push from your PC: **Tools > Push to homelab** or **Tools > Push to GitHub**. Un
 
 ## Workflow 2: app
 
-New app: **Tools > New repo**, type `-Template app -Name MyTool`, OK.
+New app: **Tools > New personal repo**, type `-Template app -Name MyTool`, OK.
 
 Daily: code, F5, Test Explorer, commit, push. Add packages with **Manage NuGet Packages** (versions go to `Directory.Packages.props`).
 
@@ -67,7 +67,7 @@ Release: **Tools > Release**, type `1.0.0`. CI creates a GitHub Release with win
 
 ## Workflow 3: app + library together
 
-Repos are cloned side by side, e.g. `C:\src\MyTool` and `C:\src\Contoso.Foo`. The app keeps a normal `<PackageReference Include="Contoso.Foo" />`.
+Repos are cloned side by side, e.g. `C:\git\MyTool` and `C:\git\Contoso.Foo`. The app keeps a normal `<PackageReference Include="Contoso.Foo" />`.
 
 Start: in the app, **Tools > Work with library**, type `Contoso.Foo` (several: `Contoso.Foo,Contoso.Bar`), OK.
 The script creates `MyTool.Dev.slnx` (local only, git-ignored), adds the library project to it, and opens it.

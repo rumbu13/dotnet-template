@@ -21,9 +21,9 @@ $token = gh auth token
 gh secret set NUGET_READ_TOKEN --body $token
 gh secret set NUGET_READ_TOKEN --app dependabot --body $token
 
-dotnet new "repo-$Template" -n $Name --Owner $Owner
+dotnet new "rumbu-$Template" -n $Name --Owner $Owner
 git add -A
-git commit -m "Initial commit from repo-$Template"
+git commit -m "Initial commit from rumbu-$Template"
 git branch -M main
 git push -u origin main
 
