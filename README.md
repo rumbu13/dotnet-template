@@ -7,7 +7,7 @@
 | Serenity library repo | `serenity-lib` | library + xUnit v3 tests, CI publishes to GitHub Packages on tag, push scripts for homelab and GitHub |
 | Serenity app repo | `serenity-app` | console app + xUnit v3 tests, CI publishes win/linux/macOS single-file zips |
 
-Both share `shared/` (Microsoft `.editorconfig`, `Directory.Build.props`, central package versions, MinVer, `nuget.config`, `Release.ps1`, MIT license).
+Both share `shared/` (Microsoft `.editorconfig`, `Directory.Build.props/.targets`, central package versions, MinVer, `nuget.config`, `Release.ps1`, `Dev.ps1`, MIT license).
 Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
 
 ## One-time machine setup
@@ -20,17 +20,17 @@ Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
    setx HOMELAB_NUGET_API_KEY <BaGet ApiKey>
    setx GITHUB_NUGET_TOKEN <PAT>
    ```
-3. Install the templates: `dotnet new install Serenity.Templates` (update later: `dotnet new update`).
-4. Install GitHub CLI: `winget install GitHub.cli`, then `gh auth login`.
-5. Clone this repo next to your other repos, e.g. `C:\src\dotnet-template`.
+3. Install GitHub CLI: `winget install GitHub.cli`, then `gh auth login`.
+4. Clone this repo next to your other repos, e.g. `C:\src\dotnet-template`. First time only: publish the templates once (see Maintaining, tag `v0.1.0`).
+5. Install the templates: `dotnet new install Serenity.Templates` (update later: `dotnet new update`).
 6. VS: **Tools > External Tools... > Add** five times (check **Use Output window** on all):
 
    | Title | Command | Arguments | Initial directory | Extra |
    |---|---|---|---|---|
    | `New repo` | `pwsh.exe` | `-NoProfile -File "C:\src\dotnet-template\scripts\New-Repo.ps1"` | | check **Prompt for arguments** |
    | `Release` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Release.ps1" -Version` | `$(SolutionDir)` | check **Prompt for arguments** |
-   | `Push to homelab` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Push.ps1" -Source homelab` | `$(SolutionDir)` | |
    | `Work with library` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Dev.ps1" -Library` | `$(SolutionDir)` | check **Prompt for arguments** |
+   | `Push to homelab` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Push.ps1" -Source homelab` | `$(SolutionDir)` | |
    | `Push to GitHub` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Push.ps1" -Source github` | `$(SolutionDir)` | |
 
 7. Restart VS.

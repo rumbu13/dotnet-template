@@ -4,7 +4,7 @@
   "classifications": ["Library", "Repository"],
   "identity": "Serenity.Templates.Library",
   "name": "Serenity library repo",
-  "description": "Library repo: src + xUnit v3 tests, MinVer, CI publish to GitHub Packages, homelab push script.",
+  "description": "Library repo: src + xUnit v3 tests, MinVer, CI publish to GitHub Packages, push scripts for homelab and GitHub.",
   "shortName": "serenity-lib",
   "sourceName": "Serenity.MyLib",
   "preferNameDirectory": false,
