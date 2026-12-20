@@ -3,7 +3,8 @@
 # Needs: GitHub CLI (winget install GitHub.cli, then gh auth login), templates installed.
 param(
     [Parameter(Mandatory)][ValidateSet('lib', 'app')][string]$Template,
-    [Parameter(Mandatory)][string]$Name
+    [Parameter(Mandatory)][string]$Name,
+    [string]$Owner = 'rumbu13'   # GitHub user or org
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)   # folder that holds your repos, side by side
@@ -11,7 +12,7 @@ $dir = Join-Path $root $Name
 if (Test-Path $dir) { throw "$dir already exists." }
 
 Set-Location $root
-gh repo create $Name --private --clone
+gh repo create "$Owner/$Name" --private --clone
 Set-Location $dir
 
 # CI and Dependabot read your GitHub packages with your GitHub CLI token
@@ -19,7 +20,7 @@ $token = gh auth token
 gh secret set NUGET_READ_TOKEN --body $token
 gh secret set NUGET_READ_TOKEN --app dependabot --body $token
 
-dotnet new "repo-$Template" -n $Name
+dotnet new "repo-$Template" -n $Name --Owner $Owner
 git add -A
 git commit -m "Initial commit from repo-$Template"
 git branch -M main

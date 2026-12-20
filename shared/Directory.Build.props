@@ -1,6 +1,8 @@
 <Project>
-  <!-- Only what restore needs. Everything else comes from the Rumbu.Build package (Directory.Packages.props). -->
+  <!-- Restore-time settings and owner metadata. Build settings come from the Rumbu.Build package (Directory.Packages.props). -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
+    <Authors>rumbu13</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 </Project>
