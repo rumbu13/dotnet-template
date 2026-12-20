@@ -13,7 +13,7 @@ Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
 
 ## One-time machine setup (per PC)
 
-1. Install GitHub CLI: `winget install GitHub.cli`, then sign in with package access:
+1. Install PowerShell 7 and GitHub CLI: `winget install Microsoft.PowerShell GitHub.cli`, reopen the terminal, then sign in with package access:
    `gh auth login --scopes read:packages,write:packages`
 2. VS: **View > Terminal** (PowerShell), run once:
    ```
