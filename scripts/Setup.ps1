@@ -15,8 +15,7 @@ if (-not $env:HOMELAB_NUGET_API_KEY) {
 
 # 2. GitHub Packages: read token (classic, read:packages), stored for NuGet and for New repo
 if (-not $env:NUGET_READ_TOKEN) {
-    Write-Host 'Create a token: https://github.com/settings/tokens/new?scopes=read:packages&description=NuGet%20read'
-    $token = Read-Host 'Paste the token'
+    $token = Read-Host 'Your GitHub read token (ghp_..., only if you have none: https://github.com/settings/tokens/new?scopes=read:packages)'
     [Environment]::SetEnvironmentVariable('NUGET_READ_TOKEN', $token, 'User')
     $env:NUGET_READ_TOKEN = $token
 }
