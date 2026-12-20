@@ -4,8 +4,8 @@
 
 | Template | Short name | Creates |
 |---|---|---|
-| Serenity library repo | `serenity-lib` | library + xUnit v3 tests, CI publishes to GitHub Packages on tag, push scripts for homelab and GitHub |
-| Serenity app repo | `serenity-app` | console app + xUnit v3 tests, CI publishes win/linux/macOS single-file zips |
+| Library repo | `repo-lib` | library + xUnit v3 tests, CI publishes to GitHub Packages on tag, push scripts for homelab and GitHub |
+| App repo | `repo-app` | console app + xUnit v3 tests, CI publishes win/linux/macOS single-file zips |
 
 Both share `shared/` (Microsoft `.editorconfig`, `Directory.Build.props/.targets`, central package versions, MinVer, `nuget.config`, `Release.ps1`, `Dev.ps1`, MIT license).
 Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
@@ -22,7 +22,7 @@ Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
    ```
 3. Install GitHub CLI: `winget install GitHub.cli`, then `gh auth login`.
 4. Clone this repo next to your other repos, e.g. `C:\src\dotnet-template`. First time only, in its folder: `pwsh scripts\Release.ps1 -Version 0.1.0`, then wait for the `publish` action to finish on GitHub.
-5. Install the templates: `dotnet new install Serenity.Templates` (update later: `dotnet new update`).
+5. Install the templates: `dotnet new install Rumbu.Templates` (update later: `dotnet new update`).
 6. VS: **Tools > External Tools... > Add** five times (check **Use Output window** on all):
 
    | Title | Command | Arguments | Initial directory | Extra |
@@ -37,12 +37,12 @@ Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
 
 ## Workflow 1: library
 
-New library: **Tools > New repo**, type `-Template lib -Name Serenity.Foo`, OK.
-It creates the private GitHub repo `Serenity.Foo` next to your other repos, fills it from the template, pushes, and opens it in VS. Check the name is free on nuget.org first.
+New library: **Tools > New repo**, type `-Template lib -Name Contoso.Foo`, OK.
+It creates the private GitHub repo `Contoso.Foo` next to your other repos, fills it from the template, pushes, and opens it in VS. Check the name is free on nuget.org first.
 
 Daily: code, **Test > Run All Tests**, commit, push. CI builds and tests every push.
 
-Release: **Tools > Release**, type `1.2.0`. The script pushes, tags `v1.2.0`; CI packs and publishes `Serenity.Foo 1.2.0` to GitHub Packages.
+Release: **Tools > Release**, type `1.2.0`. The script pushes, tags `v1.2.0`; CI packs and publishes `Contoso.Foo 1.2.0` to GitHub Packages.
 
 Push from your PC: **Tools > Push to homelab** or **Tools > Push to GitHub**. Untagged commits push a prerelease (e.g. `1.2.1-alpha.0.3`), a tagged commit pushes the release.
 
@@ -56,9 +56,9 @@ Release: **Tools > Release**, type `1.0.0`. CI creates a GitHub Release with win
 
 ## Workflow 3: app + library together
 
-Repos are cloned side by side, e.g. `C:\src\MyTool` and `C:\src\Serenity.Foo`. The app keeps a normal `<PackageReference Include="Serenity.Foo" />`.
+Repos are cloned side by side, e.g. `C:\src\MyTool` and `C:\src\Contoso.Foo`. The app keeps a normal `<PackageReference Include="Contoso.Foo" />`.
 
-Start: in the app, **Tools > Work with library**, type `Serenity.Foo` (several: `Serenity.Foo,Serenity.Bar`), OK.
+Start: in the app, **Tools > Work with library**, type `Contoso.Foo` (several: `Contoso.Foo,Contoso.Bar`), OK.
 The script creates `MyTool.Dev.slnx` (local only, git-ignored), adds the library project to it, and opens it.
 In a `*.Dev` solution, `Directory.Build.targets` turns each package that has a sibling repo into a project reference. Edit and debug both, commit each repo from **Git Changes**.
 
@@ -69,13 +69,13 @@ Ship: **Tools > Release** in the library, bump its version in the app's `Directo
 ## Maintaining the templates
 
 - Edit files under `templates/` or `shared/`, commit, push.
-- Publish: **Tools > Release** in this repo, type a version. CI packs `Serenity.Templates` to GitHub Packages. Then `dotnet new update` on your machine.
-- Test locally: `dotnet pack -o artifacts` then `dotnet new install .\artifacts\Serenity.Templates.<version>.nupkg --force`.
+- Publish: **Tools > Release** in this repo, type a version. CI packs `Rumbu.Templates` to GitHub Packages. Then `dotnet new update` on your machine.
+- Test locally: `dotnet pack -o artifacts` then `dotnet new install .\artifacts\Rumbu.Templates.<version>.nupkg --force`.
 
 ## Guesses to verify
 
 - Package versions (MinVer 8.0.0, xunit.v3 4.0.0, xunit.runner.visualstudio 3.1.5, Microsoft.NET.Test.Sdk 18.0.1) and SDK `11.0.100`. Update in `shared/`.
 - Workflow 3: VS passes `SolutionName` to restore and build. If the reference does not switch, tell me.
-- Templates may also show in VS **File > New > Project** (search "Serenity"); the terminal command is the reliable path because it writes into the cloned repo root.
+- Templates may also show in VS **File > New > Project** (search "repo"); the terminal command is the reliable path because it writes into the cloned repo root.
 - CI removes the homelab feed (not reachable from the internet), so CI restores your packages from GitHub Packages only. Anything CI needs must be published there (Tools > Release or Push to GitHub).
-- nuget.org has public `Serenity.*` and `Smart.*` packages. `nuget.config` maps those prefixes to your feeds only, so pick names not on nuget.org.
+- Package prefix: none is built in. Name each repo `Prefix.Name` (e.g. `Contoso.Foo`) and list your prefixes once in `shared/nuget.config`. Those prefixes then come only from your feeds. To publish to nuget.org later, the prefix must not be reserved there (`Serenity.*` is).

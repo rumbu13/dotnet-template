@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '11.0.x'
-      - run: dotnet pack Serenity.Templates.csproj -c Release -o artifacts
+      - run: dotnet pack Rumbu.Templates.csproj -c Release -o artifacts
       - run: >
           dotnet nuget push "artifacts/*.nupkg"
           --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"

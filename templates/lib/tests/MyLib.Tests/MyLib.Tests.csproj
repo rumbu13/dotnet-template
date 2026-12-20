@@ -14,6 +14,6 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Serenity.MyLib\Serenity.MyLib.csproj" />
+    <ProjectReference Include="..\..\src\MyLib\MyLib.csproj" />
   </ItemGroup>
 </Project>

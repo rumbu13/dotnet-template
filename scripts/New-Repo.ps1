@@ -1,5 +1,5 @@
 #Requires -Version 7
-# Creates a private GitHub repo from a Serenity template, next to this repo, and opens it in VS.
+# Creates a private GitHub repo from a repo template, next to this repo, and opens it in VS.
 # Needs: GitHub CLI (winget install GitHub.cli, then gh auth login), templates installed, GITHUB_NUGET_TOKEN set.
 param(
     [Parameter(Mandatory)][ValidateSet('lib', 'app')][string]$Template,
@@ -17,9 +17,9 @@ Set-Location $dir
 # CI reads your GitHub packages with this token
 gh secret set NUGET_READ_TOKEN --body $env:GITHUB_NUGET_TOKEN
 
-dotnet new "serenity-$Template" -n $Name
+dotnet new "repo-$Template" -n $Name
 git add -A
-git commit -m "Initial commit from serenity-$Template"
+git commit -m "Initial commit from repo-$Template"
 git branch -M main
 git push -u origin main
 

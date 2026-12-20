@@ -8,7 +8,6 @@
     <MinVerTagPrefix>v</MinVerTagPrefix>
 
     <Authors>rumbu13</Authors>
-    <Company>Serenity</Company>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
   </PropertyGroup>

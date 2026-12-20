@@ -1,6 +1,6 @@
 #Requires -Version 7
 # Mixed workflow: adds sibling library repos to <Name>.Dev.slnx and opens it.
-# Usage: -Library Serenity.Foo[,Serenity.Bar]
+# Usage: -Library Contoso.Foo[,Contoso.Bar]
 param([Parameter(Mandatory)][string[]]$Library)
 $ErrorActionPreference = 'Stop'
 $Library = $Library -split "," | ForEach-Object Trim

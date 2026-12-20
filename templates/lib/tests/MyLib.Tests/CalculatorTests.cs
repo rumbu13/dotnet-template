@@ -1,4 +1,4 @@
-namespace Serenity.MyLib.Tests;
+namespace MyLib.Tests;
 
 public class CalculatorTests
 {

@@ -1,4 +1,4 @@
-namespace Serenity.MyLib;
+namespace MyLib;
 
 /// <summary>
 /// Sample type. Replace it with your library code.

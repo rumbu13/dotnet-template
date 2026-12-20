@@ -3,5 +3,5 @@
     <File Path="README.md" />
     <File Path=".github/workflows/publish.yml" />
   </Folder>
-  <Project Path="Serenity.Templates.csproj" />
+  <Project Path="Rumbu.Templates.csproj" />
 </Solution>

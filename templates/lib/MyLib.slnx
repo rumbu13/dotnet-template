@@ -8,9 +8,9 @@
     <File Path="README.md" />
   </Folder>
   <Folder Name="/src/">
-    <Project Path="src/Serenity.MyLib/Serenity.MyLib.csproj" />
+    <Project Path="src/MyLib/MyLib.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/Serenity.MyLib.Tests/Serenity.MyLib.Tests.csproj" />
+    <Project Path="tests/MyLib.Tests/MyLib.Tests.csproj" />
   </Folder>
 </Solution>

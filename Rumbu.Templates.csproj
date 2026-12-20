@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <PackageType>Template</PackageType>
-    <PackageId>Serenity.Templates</PackageId>
-    <Description>Serenity library and app repo templates for .NET 11.</Description>
+    <PackageId>Rumbu.Templates</PackageId>
+    <Description>Library and app repo templates for .NET 11.</Description>
     <Authors>rumbu13</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <TargetFramework>net11.0</TargetFramework>
@@ -23,7 +23,7 @@
   <!-- Each template = its own files + the files in shared/ -->
   <ItemGroup>
     <Content Include="templates/**/*" Exclude="templates/**/bin/**;templates/**/obj/**" />
-    <Content Include="shared/**/*" PackagePath="content/templates/serenity-lib/%(RecursiveDir)" />
-    <Content Include="shared/**/*" PackagePath="content/templates/serenity-app/%(RecursiveDir)" />
+    <Content Include="shared/**/*" PackagePath="content/templates/lib/%(RecursiveDir)" />
+    <Content Include="shared/**/*" PackagePath="content/templates/app/%(RecursiveDir)" />
   </ItemGroup>
 </Project>

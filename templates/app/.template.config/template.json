@@ -2,10 +2,10 @@
   "$schema": "http://json.schemastore.org/template",
   "author": "rumbu13",
   "classifications": ["Console", "Repository"],
-  "identity": "Serenity.Templates.App",
-  "name": "Serenity app repo",
+  "identity": "Rumbu.Templates.App",
+  "name": "App repo",
   "description": "Console app repo: src + xUnit v3 tests, MinVer, CI release with win/linux/macOS single-file builds.",
-  "shortName": "serenity-app",
+  "shortName": "repo-app",
   "sourceName": "MyApp",
   "preferNameDirectory": false,
   "tags": { "language": "C#", "type": "solution" }
