@@ -28,14 +28,14 @@ Versions come from git tags (`v1.2.0`) via MinVer; never edit a version. Build s
 
 ## Library
 
-- New: **Tools > New repo**, `-Template lib -Name Serenity.Foo`. Creates it in `C:\git`, as a private GitHub repo, and opens it. Add `-Local` for a local-only repo (no GitHub). Or just use VS **File > New > Project** and pick **Library repo**.
+- New: **File > New > Project** > **Library repo**, name `Serenity.Foo`, location `C:\git`. Then **Git > Create Git Repository**: *Local only*, or *GitHub* + *Private* > **Create and Push**.
 - Daily: code, test, commit, push. CI builds and tests.
 - Release: **Tools > Release**, `1.2.0`. Tags and pushes; CI publishes `Serenity.Foo 1.2.0` to GitHub Packages, and the script pushes it to homelab.
 - Prerelease: **Tools > Push to homelab** (e.g. `1.2.1-alpha.0.3`).
 
 ## App
 
-- New: **Tools > New repo**, `-Template app -Name MyTool`.
+- New: **File > New > Project** > **App repo**, then **Git > Create Git Repository** as above.
 - Daily: code, F5, test, commit, push. Add packages with **Manage NuGet Packages**.
 - Release: **Tools > Release**, `1.0.0`. CI creates a GitHub Release with the zips.
 
