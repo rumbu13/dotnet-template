@@ -3,12 +3,10 @@ name: ci
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
 
 permissions:
   contents: read
-  packages: write   # read own packages, publish on tag
 
 jobs:
   build:
@@ -22,22 +20,9 @@ jobs:
         with:
           global-json-file: global.json
 
+      # CI can't reach homelab, so repos that need homelab packages can't build here.
       - name: Drop homelab feed (not reachable from GitHub)
         run: dotnet nuget remove source homelab --configfile nuget.config
 
-      - name: Auth GitHub Packages
-        run: >
-          dotnet nuget update source rumbu13
-          --username ${{ github.actor }}
-          --password ${{ secrets.NUGET_READ_TOKEN }}
-          --store-password-in-clear-text
-          --configfile nuget.config
-
       - run: dotnet build -c Release
       - run: dotnet test --no-build -c Release
-
-      - name: Pack and push to GitHub Packages
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          dotnet pack --no-build -c Release -o artifacts
-          dotnet nuget push "artifacts/*.nupkg" --source rumbu13 --api-key "${{ secrets.GITHUB_TOKEN }}" --skip-duplicate
