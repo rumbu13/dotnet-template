@@ -8,7 +8,7 @@
 | App repo | `repo-app` | console app + xUnit v3 tests, CI publishes win/linux/macOS single-file zips |
 
 Both share `shared/` (Microsoft `.editorconfig`, `Directory.Build.props/.targets`, central package versions, MinVer, `nuget.config`, Dependabot, `Release.ps1`, `Dev.ps1`, MIT license).
-Build settings (nullable, analyzers, CI strictness, package metadata) live in one package, `Rumbu.Build` (`build/Rumbu.Build`). Change them there, release this repo, and Dependabot opens a PR in every repo to take the new version.
+Build settings (nullable, analyzers, CI strictness) live in one public nuget.org package, `Rumbu.Build` (`build/Rumbu.Build`), so personal and work repos restore it without a login. Change them there, release this repo, and Dependabot opens a PR in every repo to take the new version.
 Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
 
 ## One-time machine setup (per PC)
@@ -23,7 +23,10 @@ Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
    ```
    No PAT to create or copy: GitHub CLI's token is used everywhere.
 3. Clone this repo next to your other repos, e.g. `C:\src\dotnet-template`.
-4. First time ever (not per PC), in that folder: `pwsh scripts\Release.ps1 -Version 0.1.0`, then wait for the `publish` action on GitHub.
+4. First time ever (not per PC):
+   - nuget.org: sign in, your username > **Trusted Publishing** > add policy: owner `rumbu13`, repository `dotnet-template`, workflow file `publish.yml`.
+   - `gh secret set NUGET_USER -R rumbu13/dotnet-template --body <your nuget.org username>`
+   - In the repo folder: `pwsh scripts\Release.ps1 -Version 0.1.0`, then wait for the `publish` action on GitHub (within 7 days of adding the policy).
 5. Install the templates: `dotnet new install Rumbu.Templates` (update later: `dotnet new update`).
 6. VS: **Tools > External Tools... > Add** five times (check **Use Output window** on all):
 
@@ -77,7 +80,7 @@ Ship: **Tools > Release** in the library, bump its version in the app's `Directo
 ## Maintaining the templates
 
 - Edit files under `templates/` or `shared/`, commit, push.
-- Publish: **Tools > Release** in this repo, type a version. CI packs `Rumbu.Templates` and `Rumbu.Build` to GitHub Packages. Then `dotnet new update` on your machine.
+- Publish: **Tools > Release** in this repo, type a version. CI publishes `Rumbu.Templates` to GitHub Packages (private) and `Rumbu.Build` to nuget.org (public). Then `dotnet new update` on your machine.
 - New template repos reference `Rumbu.Build` at the version in `shared/Directory.Packages.props`; bump it there after a release.
 - Test locally: `dotnet pack -o artifacts` then `dotnet new install .\artifacts\Rumbu.Templates.<version>.nupkg --force`.
 
