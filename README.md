@@ -13,15 +13,15 @@ Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
 
 ## One-time machine setup (per PC)
 
-1. Install PowerShell 7 and GitHub CLI: `winget install Microsoft.PowerShell GitHub.cli`, reopen the terminal, then sign in with package access:
-   `gh auth login --scopes read:packages,write:packages`
-2. VS: **View > Terminal** (PowerShell), run once:
+1. Install PowerShell 7 and GitHub CLI: `winget install Microsoft.PowerShell GitHub.cli`, reopen the terminal, then `gh auth login --scopes read:packages,write:packages`.
+2. Create a [classic token](https://github.com/settings/tokens/new) with only `read:packages`, expiration 1 year (GitHub CLI's own token expires after hours, so NuGet and CI can't use it). In pwsh:
    ```
-   dotnet nuget add source https://nuget.pkg.github.com/rumbu13/index.json -n rumbu13 -u rumbu13 -p (gh auth token)
+   setx NUGET_READ_TOKEN <token>
+   dotnet nuget add source https://nuget.pkg.github.com/rumbu13/index.json -n rumbu13 -u rumbu13 -p <token>
    dotnet nuget add source https://nuget.rumbu.ro/v3/index.json -n homelab
    setx HOMELAB_NUGET_API_KEY <BaGet ApiKey>
    ```
-   No PAT to create or copy: GitHub CLI's token is used everywhere.
+   Reopen the terminal afterwards. When the token expires: create a new one, `setx` it again, `dotnet nuget update source rumbu13 -p <token>`, and update `NUGET_READ_TOKEN` in each repo's secrets.
 3. Clone this repo next to your other repos, e.g. `C:\git\dotnet-template`.
 4. First time ever (not per PC):
    - nuget.org: sign in, your username > **Trusted Publishing** > add policy: owner `rumbu13`, repository `dotnet-template`, workflow file `publish.yml`.
@@ -44,7 +44,7 @@ Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
 
 Add `-Owner <org>` to **Tools > New personal repo**, e.g. `-Template lib -Name Contoso.Foo -Owner contoso`.
 The repo is created in the org, and its `nuget.config`, Dependabot, `Authors` and `LICENSE` point to the org instead of rumbu13.
-Once per PC, add the org feed under the org name: `dotnet nuget add source https://nuget.pkg.github.com/<org>/index.json -n <org> -u rumbu13 -p (gh auth token)`. Change `LICENSE`/`PackageLicenseExpression` if work code is not MIT.
+Once per PC, add the org feed under the org name: `dotnet nuget add source https://nuget.pkg.github.com/<org>/index.json -n <org> -u rumbu13 -p <token>`. Change `LICENSE`/`PackageLicenseExpression` if work code is not MIT.
 
 ## Workflow 1: library
 
@@ -86,7 +86,7 @@ Ship: **Tools > Release** in the library, bump its version in the app's `Directo
 
 ## Guesses to verify
 
-- Dependabot reads your GitHub Packages with the `NUGET_READ_TOKEN` Dependabot secret (New repo sets it from `gh auth token`; if you ever log out of GitHub CLI, re-run `gh secret set` in each repo). The homelab source in `nuget.config` may make Dependabot log warnings; harmless if PRs still arrive.
+- Dependabot reads your GitHub Packages with the `NUGET_READ_TOKEN` Dependabot secret (New repo sets it from your `NUGET_READ_TOKEN` env var). The homelab source in `nuget.config` may make Dependabot log warnings; harmless if PRs still arrive.
 
 - Package versions (MinVer 8.0.0, xunit.v3 4.0.0, xunit.runner.visualstudio 3.1.5, Microsoft.NET.Test.Sdk 18.0.1) and SDK `11.0.100`. Update in `shared/`.
 - Workflow 3: VS passes `SolutionName` to restore and build. If the reference does not switch, tell me.

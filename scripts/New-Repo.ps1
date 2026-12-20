@@ -11,13 +11,14 @@ $PSNativeCommandUseErrorActionPreference = $true   # stop when git/dotnet/gh fai
 $root = Split-Path (Split-Path $PSScriptRoot)   # folder that holds your repos, side by side
 $dir = Join-Path $root $Name
 if (Test-Path $dir) { throw "$dir already exists." }
+$token = $env:NUGET_READ_TOKEN
+if (-not $token) { throw 'NUGET_READ_TOKEN is not set. See the README, one-time setup.' }
 
 Set-Location $root
 gh repo create "$Owner/$Name" --private --clone
 Set-Location $dir
 
-# CI and Dependabot read your GitHub packages with your GitHub CLI token
-$token = gh auth token
+# CI and Dependabot read packages with your long-lived read token (GitHub CLI tokens expire after hours)
 gh secret set NUGET_READ_TOKEN --body $token
 gh secret set NUGET_READ_TOKEN --app dependabot --body $token
 
