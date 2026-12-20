@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageType>Template</PackageType>
+    <PackageId>Serenity.Templates</PackageId>
+    <Description>Serenity library and app repo templates for .NET 11.</Description>
+    <Authors>rumbu13</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <TargetFramework>net11.0</TargetFramework>
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MinVer" Version="8.0.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Each template = its own files + the files in shared/ -->
+  <ItemGroup>
+    <Content Include="templates/**/*" Exclude="templates/**/bin/**;templates/**/obj/**" />
+    <Content Include="shared/**/*" PackagePath="content/templates/serenity-lib/%(RecursiveDir)" />
+    <Content Include="shared/**/*" PackagePath="content/templates/serenity-app/%(RecursiveDir)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "rumbu13",
+  "classifications": ["Library", "Repository"],
+  "identity": "Serenity.Templates.Library",
+  "name": "Serenity library repo",
+  "description": "Library repo: src + xUnit v3 tests, MinVer, CI publish to GitHub Packages, homelab push script.",
+  "shortName": "serenity-lib",
+  "sourceName": "Serenity.MyLib",
+  "preferNameDirectory": false,
+  "tags": { "language": "C#", "type": "solution" }
+}
