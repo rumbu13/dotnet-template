@@ -21,7 +21,7 @@ Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
    setx GITHUB_NUGET_TOKEN <PAT>
    ```
 3. Install GitHub CLI: `winget install GitHub.cli`, then `gh auth login`.
-4. Clone this repo next to your other repos, e.g. `C:\src\dotnet-template`. First time only: publish the templates once (see Maintaining, tag `v0.1.0`).
+4. Clone this repo next to your other repos, e.g. `C:\src\dotnet-template`. First time only, in its folder: `pwsh scripts\Release.ps1 -Version 0.1.0`, then wait for the `publish` action to finish on GitHub.
 5. Install the templates: `dotnet new install Serenity.Templates` (update later: `dotnet new update`).
 6. VS: **Tools > External Tools... > Add** five times (check **Use Output window** on all):
 
