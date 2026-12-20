@@ -77,5 +77,5 @@ Ship: **Tools > Release** in the library, bump its version in the app's `Directo
 - Package versions (MinVer 8.0.0, xunit.v3 4.0.0, xunit.runner.visualstudio 3.1.5, Microsoft.NET.Test.Sdk 18.0.1) and SDK `11.0.100`. Update in `shared/`.
 - Workflow 3: VS passes `SolutionName` to restore and build. If the reference does not switch, tell me.
 - Templates may also show in VS **File > New > Project** (search "Serenity"); the terminal command is the reliable path because it writes into the cloned repo root.
-- If `nuget.rumbu.ro` is not reachable from the internet, GitHub-hosted runners cannot restore homelab-only packages, so CI must not need them.
+- CI removes the homelab feed (not reachable from the internet), so CI restores your packages from GitHub Packages only. Anything CI needs must be published there (Tools > Release or Push to GitHub).
 - nuget.org has public `Serenity.*` and `Smart.*` packages. `nuget.config` maps those prefixes to your feeds only, so pick names not on nuget.org.

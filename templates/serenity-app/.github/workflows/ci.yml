@@ -22,6 +22,9 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Drop homelab feed (not reachable from GitHub)
+        run: dotnet nuget remove source homelab --configfile nuget.config
+
       - name: Auth GitHub Packages
         run: >
           dotnet nuget update source github
