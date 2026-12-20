@@ -1,30 +1,33 @@
 #Requires -Version 7
-# Creates a private GitHub repo from a template, next to this repo, and opens it in VS.
-# Usage: -Template lib|app -Name Serenity.Foo
+# Creates a new library/app folder from a template next to this repo and opens it in VS.
+# Usage: -Template lib|app -Name Serenity.Foo [-Local]
+#   -Local : only a local git repo, no GitHub. Publish later with: gh repo create rumbu13/<Name> --private --source . --push
 param(
     [Parameter(Mandatory)][ValidateSet('lib', 'app')][string]$Template,
-    [Parameter(Mandatory)][string]$Name
+    [Parameter(Mandatory)][string]$Name,
+    [switch]$Local
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true   # stop when git/dotnet/gh fail
 $root = Split-Path (Split-Path $PSScriptRoot)   # folder that holds your repos, side by side
 $dir = Join-Path $root $Name
 if (Test-Path $dir) { throw "$dir already exists." }
-$token = $env:NUGET_READ_TOKEN
-if (-not $token) { throw 'NUGET_READ_TOKEN is not set. Run Setup.ps1 once.' }
 
-Set-Location $root
-gh repo create "rumbu13/$Name" --private --clone
+New-Item -ItemType Directory $dir | Out-Null
 Set-Location $dir
-
-# CI and Dependabot restore your GitHub packages with your read token
-gh secret set NUGET_READ_TOKEN --body $token
-gh secret set NUGET_READ_TOKEN --app dependabot --body $token
-
 dotnet new "rumbu-$Template" -n $Name
+git init -b main
 git add -A
 git commit -m "Initial commit from rumbu-$Template"
-git branch -M main
-git push -u origin main
+
+if (-not $Local) {
+    $token = $env:NUGET_READ_TOKEN ?? [Environment]::GetEnvironmentVariable('NUGET_READ_TOKEN', 'User')
+    gh repo create "rumbu13/$Name" --private --source . --push
+    # CI and Dependabot restore your GitHub packages with your read token
+    if ($token) {
+        gh secret set NUGET_READ_TOKEN --body $token
+        gh secret set NUGET_READ_TOKEN --app dependabot --body $token
+    }
+}
 
 Start-Process (Join-Path $dir "$Name.slnx")
