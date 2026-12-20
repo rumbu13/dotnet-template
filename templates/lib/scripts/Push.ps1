@@ -15,5 +15,5 @@ $sln = Get-ChildItem *.slnx -Exclude *.Dev.slnx | Select-Object -First 1
 dotnet pack $sln -c Release -o artifacts
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
-dotnet nuget push 'artifacts/*.nupkg' --source $Source --api-key $key --skip-duplicate
+dotnet nuget push 'artifacts/*.nupkg' --source $($Source -eq 'github' ? 'rumbu13' : $Source) --api-key $key --skip-duplicate
 exit $LASTEXITCODE

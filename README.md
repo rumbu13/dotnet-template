@@ -17,7 +17,7 @@ Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
    `gh auth login --scopes read:packages,write:packages`
 2. VS: **View > Terminal** (PowerShell), run once:
    ```
-   dotnet nuget add source https://nuget.pkg.github.com/rumbu13/index.json -n github -u rumbu13 -p (gh auth token)
+   dotnet nuget add source https://nuget.pkg.github.com/rumbu13/index.json -n rumbu13 -u rumbu13 -p (gh auth token)
    dotnet nuget add source https://nuget.rumbu.ro/v3/index.json -n homelab
    setx HOMELAB_NUGET_API_KEY <BaGet ApiKey>
    ```
@@ -44,7 +44,7 @@ Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
 
 Add `-Owner <org>` to **Tools > New personal repo**, e.g. `-Template lib -Name Contoso.Foo -Owner contoso`.
 The repo is created in the org, and its `nuget.config`, Dependabot, `Authors` and `LICENSE` point to the org instead of rumbu13.
-Nothing extra per PC: the repo's `github` source points to the org feed and reuses your GitHub CLI credentials (if the org uses SSO, authorize GitHub CLI for it once). Change `LICENSE`/`PackageLicenseExpression` if work code is not MIT.
+Once per PC, add the org feed under the org name: `dotnet nuget add source https://nuget.pkg.github.com/<org>/index.json -n <org> -u rumbu13 -p (gh auth token)`. Change `LICENSE`/`PackageLicenseExpression` if work code is not MIT.
 
 ## Workflow 1: library
 
