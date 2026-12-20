@@ -4,7 +4,7 @@
 
 | Template | Short name | Creates |
 |---|---|---|
-| Serenity library repo | `serenity-lib` | library + xUnit v3 tests, CI publishes to GitHub Packages, homelab push script |
+| Serenity library repo | `serenity-lib` | library + xUnit v3 tests, CI publishes to GitHub Packages on tag, push scripts for homelab and GitHub |
 | Serenity app repo | `serenity-app` | console app + xUnit v3 tests, CI publishes win/linux/macOS single-file zips |
 
 Both share `shared/` (Microsoft `.editorconfig`, `Directory.Build.props`, central package versions, MinVer, `nuget.config`, `Release.ps1`, MIT license).
@@ -12,20 +12,22 @@ Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
 
 ## One-time machine setup
 
-1. GitHub > Settings > Developer settings > Personal access tokens (classic) > token with `read:packages`.
+1. GitHub > Settings > Developer settings > Personal access tokens (classic) > token with `write:packages` (includes read).
 2. VS: **View > Terminal**, run once (stored encrypted in your user NuGet config):
    ```
    dotnet nuget add source https://nuget.pkg.github.com/rumbu13/index.json -n github -u rumbu13 -p <PAT>
    dotnet nuget add source https://nuget.rumbu.ro/v3/index.json -n homelab
    setx HOMELAB_NUGET_API_KEY <BaGet ApiKey>
+   setx GITHUB_NUGET_TOKEN <PAT>
    ```
 3. Install the templates: `dotnet new install Serenity.Templates` (update later: `dotnet new update`).
-4. VS: **Tools > External Tools... > Add** twice (check **Use Output window** on both):
+4. VS: **Tools > External Tools... > Add** three times (check **Use Output window** on both):
 
    | Title | Command | Arguments | Initial directory | Extra |
    |---|---|---|---|---|
    | `Release` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Release.ps1" -Version` | `$(SolutionDir)` | check **Prompt for arguments** |
-   | `Push to homelab` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Push-Homelab.ps1"` | `$(SolutionDir)` | |
+   | `Push to homelab` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Push.ps1" -Source homelab` | `$(SolutionDir)` | |
+   | `Push to GitHub` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Push.ps1" -Source github` | `$(SolutionDir)` | |
 
 5. Restart VS.
 
@@ -40,7 +42,7 @@ Daily: code, **Test > Run All Tests**, commit, push. CI builds and tests every p
 
 Release: **Tools > Release**, type `1.2.0`. The script pushes, tags `v1.2.0`; CI packs and publishes `Serenity.Foo 1.2.0` to GitHub Packages.
 
-Homelab: **Tools > Push to homelab**. Untagged commits push a prerelease (e.g. `1.2.1-alpha.0.3`), a tagged commit pushes the release.
+Push from your PC: **Tools > Push to homelab** or **Tools > Push to GitHub**. Untagged commits push a prerelease (e.g. `1.2.1-alpha.0.3`), a tagged commit pushes the release.
 
 ## Workflow 2: app
 
