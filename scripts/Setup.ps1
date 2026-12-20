@@ -39,6 +39,8 @@ dotnet nuget add source $gh -n rumbu13 -u rumbu13 -p $env:NUGET_READ_TOKEN
 git pull --rebase
 Remove-Item artifacts -Recurse -Force -ErrorAction SilentlyContinue
 dotnet pack Rumbu.Templates.csproj -c Release -o artifacts
+# Remove earlier installs first, so only one version is registered
+foreach ($i in 1..5) { try { dotnet new uninstall Rumbu.Templates *> $null } catch { break } }
 dotnet new install (Get-ChildItem artifacts/Rumbu.Templates.*.nupkg | Select-Object -First 1).FullName --force
 
 Write-Host 'Done. Restart Visual Studio, then add the external tools listed in README.md.'
