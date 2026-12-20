@@ -19,10 +19,10 @@ Versions come from git tags (`v1.2.0`) via MinVer; never edit a version. Build s
 
    | Title | Command | Arguments | Initial directory | Prompt for arguments |
    |---|---|---|---|---|
-   | New repo | `pwsh.exe` | `-NoProfile -File "C:\git\dotnet-template\scripts\New-Repo.ps1"` | | yes |
-   | Release | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Release.ps1" -Version` | `$(SolutionDir)` | yes |
-   | Work with library | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Dev.ps1" -Library` | `$(SolutionDir)` | yes |
-   | Push to homelab | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Push.ps1"` | `$(SolutionDir)` | |
+   | New repo | `C:\Program Files\PowerShell\7\pwsh.exe` | `-NoProfile -File "C:\git\dotnet-template\scripts\New-Repo.ps1"` | | yes |
+   | Release | `C:\Program Files\PowerShell\7\pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Release.ps1" -Version` | `$(SolutionDir)` | yes |
+   | Work with library | `C:\Program Files\PowerShell\7\pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Dev.ps1" -Library` | `$(SolutionDir)` | yes |
+   | Push to homelab | `C:\Program Files\PowerShell\7\pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Push.ps1"` | `$(SolutionDir)` | |
 
 4. Restart VS.
 
