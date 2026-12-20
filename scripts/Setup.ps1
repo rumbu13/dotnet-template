@@ -2,6 +2,7 @@
 # One-time setup per PC. Run from anywhere: pwsh C:\git\dotnet-template\scripts\Setup.ps1
 # Needs: winget install Microsoft.PowerShell GitHub.cli ; gh auth login
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true   # stop when dotnet/git fail
 Set-Location (Join-Path $PSScriptRoot '..')
 
 # 1. Homelab feed (anonymous read) + push key
@@ -20,8 +21,11 @@ if (-not $env:NUGET_READ_TOKEN) {
     $env:NUGET_READ_TOKEN = $token
 }
 $gh = 'https://nuget.pkg.github.com/rumbu13/index.json'
-$existing = dotnet nuget list source --format short | Select-String $gh
-if ($existing) { dotnet nuget remove source ((dotnet nuget list source | Select-String -Context 1,0 $gh).Context.PreContext[0] -replace '^\s*\d+\.\s*(\S+).*','$1') }
+# Replace any existing entry for this feed so it is named rumbu13 (repos look up credentials by that name)
+[xml]$cfg = Get-Content (Join-Path $env:APPDATA 'NuGet\NuGet.Config')
+foreach ($s in @($cfg.configuration.packageSources.add | Where-Object { $_.value -eq $gh -or $_.key -eq 'rumbu13' })) {
+    dotnet nuget remove source $s.key
+}
 dotnet nuget add source $gh -n rumbu13 -u rumbu13 -p $env:NUGET_READ_TOKEN
 
 # 3. Templates, installed straight from this clone (no feed, no login)
