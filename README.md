@@ -21,22 +21,23 @@ Versions come from git tags (`v1.2.0`) via MinVer. Never edit a version by hand.
    setx GITHUB_NUGET_TOKEN <PAT>
    ```
 3. Install the templates: `dotnet new install Serenity.Templates` (update later: `dotnet new update`).
-4. VS: **Tools > External Tools... > Add** three times (check **Use Output window** on both):
+4. Install GitHub CLI: `winget install GitHub.cli`, then `gh auth login`.
+5. Clone this repo next to your other repos, e.g. `C:\src\dotnet-template`.
+6. VS: **Tools > External Tools... > Add** four times (check **Use Output window** on all):
 
    | Title | Command | Arguments | Initial directory | Extra |
    |---|---|---|---|---|
+   | `New repo` | `pwsh.exe` | `-NoProfile -File "C:\src\dotnet-template\scripts\New-Repo.ps1"` | | check **Prompt for arguments** |
    | `Release` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Release.ps1" -Version` | `$(SolutionDir)` | check **Prompt for arguments** |
    | `Push to homelab` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Push.ps1" -Source homelab` | `$(SolutionDir)` | |
    | `Push to GitHub` | `pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Push.ps1" -Source github` | `$(SolutionDir)` | |
 
-5. Restart VS.
+7. Restart VS.
 
 ## Workflow 1: library
 
-New library:
-1. GitHub: create an empty private repo, e.g. `Serenity.Foo` (check the name is free on nuget.org).
-2. VS: **Git > Clone Repository**, then **View > Terminal**: `dotnet new serenity-lib -n Serenity.Foo`
-3. Open `Serenity.Foo.slnx`, delete the sample `Calculator`, **Git Changes > Commit All and Push**.
+New library: **Tools > New repo**, type `-Template lib -Name Serenity.Foo`, OK.
+It creates the private GitHub repo `Serenity.Foo` next to your other repos, fills it from the template, pushes, and opens it in VS. Check the name is free on nuget.org first.
 
 Daily: code, **Test > Run All Tests**, commit, push. CI builds and tests every push.
 
@@ -46,11 +47,7 @@ Push from your PC: **Tools > Push to homelab** or **Tools > Push to GitHub**. Un
 
 ## Workflow 2: app
 
-New app:
-1. GitHub: create an empty private repo, e.g. `MyTool`.
-2. VS: **Git > Clone Repository**, then **View > Terminal**: `dotnet new serenity-app -n MyTool`
-3. Open `MyTool.slnx`, commit and push.
-4. For each of your packages the app uses: GitHub package page > **Package settings > Manage Actions access > Add repository** (lets CI restore it).
+New app: **Tools > New repo**, type `-Template app -Name MyTool`, OK.
 
 Daily: code, F5, Test Explorer, commit, push. Add packages with **Manage NuGet Packages** (versions go to `Directory.Packages.props`).
 
