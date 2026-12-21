@@ -7,13 +7,13 @@
     Projects and packages use the dot name. Types are the folders in .\templates (except common).
     Run it again with -Push on an existing folder to create the GitHub repo later.
 .EXAMPLE
-    New-Repo Serenity.Foo library
+    New-Repo Contoso.Foo library
 .EXAMPLE
     New-Repo Smart.Tool console github smart-data-org private -Push
 #>
 param(
     [Parameter(Mandatory, Position = 0)]
-    [ValidatePattern('(?-i)^[A-Z][A-Za-z0-9]*(\.[A-Z][A-Za-z0-9]*)*$', ErrorMessage = 'Use PascalCase dot format, e.g. Serenity.Foo')]
+    [ValidatePattern('(?-i)^[A-Z][A-Za-z0-9]*(\.[A-Z][A-Za-z0-9]*)*$', ErrorMessage = 'Use PascalCase dot format, e.g. Contoso.Foo')]
     [string] $Name,
 
     [Parameter(Mandatory, Position = 1)]

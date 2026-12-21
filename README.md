@@ -73,15 +73,15 @@ Repos are created in the current folder (or `-Path D:\src`). Keep them side by s
 
 ```powershell
 cd C:\git
-New-Repo Serenity.Foo library                      # local only: .\serenity-foo
-New-Repo Serenity.Foo library -Push                # same, plus private GitHub repo <you>/serenity-foo
+New-Repo Contoso.Foo library                      # local only: .\contoso-foo
+New-Repo Contoso.Foo library -Push                # same, plus private GitHub repo <you>/contoso-foo
 New-Repo Smart.Tool console github smart-data-org public -Push
-New-Repo Serenity.Foo library -Push                # later, on an existing local folder: only creates the GitHub repo
+New-Repo Contoso.Foo library -Push                # later, on an existing local folder: only creates the GitHub repo
 ```
 
 | Argument | Values | Default |
 |---|---|---|
-| Name | PascalCase dot name, used for projects and packages. Folder/repo = lowercase kebab (`Serenity.Foo` → `serenity-foo`) | |
+| Name | PascalCase dot name, used for projects and packages. Folder/repo = lowercase kebab (`Contoso.Foo` → `contoso-foo`) | |
 | type | `library` (lib + xUnit v3 tests + Playground console), `console`, `desktop` (Avalonia), `aspnet` | |
 | feed | `github` (GitHub Packages), `nuget.org`, `local` (homelab BaGet) | `github` |
 | org | any GitHub user or organization | your `gh` login |
@@ -91,7 +91,7 @@ The solution opens in Visual Studio. The feed is saved in `release.json`.
 
 ## Your own packages
 
-Every repo restores `<Prefix>.*` packages (the first part of the name, e.g. `Serenity.*`) from the org's GitHub Packages, plus nuget.org or homelab if that's its feed. Add more prefixes in `nuget.config`. Just add the package in **Manage NuGet Packages**.
+Every repo restores `<Prefix>.*` packages (the first part of the name, e.g. `Contoso.*`) from the org's GitHub Packages, plus nuget.org or homelab if that's its feed. Add more prefixes in `nuget.config`. Just add the package in **Manage NuGet Packages**.
 
 - This PC: `New-Repo` gives NuGet your gh login (credentials in your user NuGet config, encrypted on Windows). After cloning on another PC, or if restore says 401, run `pwsh scripts\Connect-Feeds.ps1` once.
 - CI: uses its own `GITHUB_TOKEN`. For a **private** package used by another repo, once per package: GitHub > package > **Package settings > Manage Actions access > Add repository**.
@@ -101,11 +101,11 @@ Every repo restores `<Prefix>.*` packages (the first part of the name, e.g. `Ser
 From the app's folder (VS: **View > Terminal**):
 
 ```powershell
-pwsh scripts\Use-Library.ps1 Serenity.Foo              # or several: Serenity.Foo, Serenity.Bar
+pwsh scripts\Use-Library.ps1 Contoso.Foo              # or several: Contoso.Foo, Contoso.Bar
 ```
 
-- Opens `<App>.Dev.slnx`: your solution plus the library projects. Where the app references the `Serenity.Foo` package, it now uses the project, so you edit, debug and test both.
-- The library repo must be next to the app (`..\serenity-foo`); if it isn't, it's cloned from the same GitHub owner.
+- Opens `<App>.Dev.slnx`: your solution plus the library projects. Where the app references the `Contoso.Foo` package, it now uses the project, so you edit, debug and test both.
+- The library repo must be next to the app (`..\contoso-foo`); if it isn't, it's cloned from the same GitHub owner.
 - Open `<App>.slnx` to go back to the package. Both dev files are git-ignored, and CI always uses packages.
 - `pwsh scripts\Use-Library.ps1` with no name removes the dev solution.
 - To ship: release the library, update its version in the app's `Directory.Packages.props` (or **Manage NuGet Packages**), release the app.
