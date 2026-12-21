@@ -1,9 +1,0 @@
-{
-  "kind": "__Kind__",
-  "os": "windows-latest",
-  "feed": "__Feed__",
-  "project": "src/__Name__",
-  "runtimes": [ "win-x64", "win-arm64" ],
-  "localFeed": "__LocalFeed__",
-  "nugetUser": "__Org__"
-}

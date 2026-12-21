@@ -1,0 +1,11 @@
+{
+  "library":       { "template": "classlib", "kind": "library" },
+  "console":       { "template": "console" },
+  "worker":        { "template": "worker" },
+  "aspnet":        { "template": "web" },
+  "blazor-server": { "template": "blazor", "args": [ "--interactivity", "Server" ] },
+  "blazor-pwa":    { "template": "blazorwasm", "args": [ "--pwa" ], "runtimes": [] },
+  "mudblazor":     { "template": "mudblazor", "pack": "MudBlazor.Templates", "args": [ "--interactivity", "Server" ] },
+  "desktop":       { "template": "avalonia.app", "pack": "Avalonia.Templates" },
+  "wpf":           { "template": "wpf", "os": "windows-latest", "runtimes": [ "win-x64", "win-arm64" ] }
+}
