@@ -57,12 +57,16 @@ if ($PackOnly) {
     return
 }
 
-# 1. Checks
+# 1. Checks, and get commits and tags from GitHub (another PC may have released)
 if (git status --porcelain) { throw 'Commit your changes first.' }
 $hasRemote = [bool](git remote)
 if (-not $hasRemote -and $Feed -ne 'local') {
     throw "No GitHub repo yet. Create it with New-Repo -Push, or release locally: Publish-Release local"
 }
+if ($hasRemote) {
+    git pull --ff-only --tags
+}
+if (git tag --points-at HEAD --list 'v*') { throw 'Nothing to release: this commit is already released.' }
 
 # 2. Next version from the latest vX.Y.Z tag
 $latest = git tag --list 'v*' --sort=-v:refname | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' } | Select-Object -First 1
@@ -80,15 +84,15 @@ else {
 $tag = "v$version"
 Write-Host "Releasing $tag ($($config.kind), feed: $Feed)" -ForegroundColor Cyan
 
-# 3. Tag and push
-if ($hasRemote) {
-    git pull --ff-only
-    git push
-}
+# 3. Test first, so a failing build never gets a version tag
+dotnet test -c Release
+
+# 4. Tag and push
+if ($hasRemote) { git push }
 git tag $tag
 if ($hasRemote) { git push origin $tag }
 
-# 4a. CI publishes
+# 5a. CI publishes
 if ($Feed -ne 'local') {
     gh workflow run ci.yml --ref $tag -f feed=$Feed
     $repo = gh repo view --json url -q .url
@@ -96,7 +100,7 @@ if ($Feed -ne 'local') {
     return
 }
 
-# 4b. This PC publishes (feed: local)
+# 5b. This PC publishes (feed: local)
 Build-Artifacts $tag
 if ($config.kind -eq 'library') {
     $source = $config.localFeed ? $config.localFeed : $env:NUGET_LOCAL_FEED

@@ -109,7 +109,7 @@ Every type has an xUnit v3 test project (the library's is listed above). New-Rep
 Every repo restores `<Prefix>.*` packages (the first part of the name, e.g. `Contoso.*`) from the org's GitHub Packages, plus nuget.org or homelab if that's its feed. Add more prefixes in `nuget.config`. Just add the package in **Manage NuGet Packages**.
 
 - This PC: `New-Repo` gives NuGet your gh login (credentials in your user NuGet config, encrypted on Windows). After cloning on another PC, or if restore says 401, run `pwsh scripts\Connect-Feeds.ps1` once.
-- CI: uses its own `GITHUB_TOKEN`. For a **private** package used by another repo, once per package: GitHub > package > **Package settings > Manage Actions access > Add repository**.
+- CI and Dependabot: use GitHub's own token, no secrets. For a **private** package used by another repo, once per package: GitHub > package > **Package settings > Manage Actions access > Add repository** (Read). That one step covers both.
 
 ## App + library together
 
@@ -139,6 +139,8 @@ pwsh scripts\Publish-Release.ps1 nuget.org   # override the saved feed once
 |---|---|---|
 | library | CI packs and pushes the package, creates the GitHub release | this PC pushes to homelab; GitHub release if the repo is on GitHub |
 | app | CI attaches win-x64, linux-x64, osx-arm64 zips to the GitHub release | this PC builds the zips into `artifacts\`; GitHub release if the repo is on GitHub |
+
+It first gets the latest commits and tags from GitHub (so releases from another PC count), refuses if this commit is already released, and runs the tests before it tags anything.
 
 Versions come from git tags (`v1.2.3`, MinVer); never edit a version by hand.
 
