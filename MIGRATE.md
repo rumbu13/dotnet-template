@@ -65,7 +65,7 @@ git tag v1.4.2
 
 Commit, then merge the `migrate` branch.
 
-- **Already on GitHub:** push as usual. On a new PC, run `pwsh scripts\Connect-Feeds.ps1` once.
+- **Already on GitHub:** push as usual. If it uses your own private packages, run `pwsh scripts\Connect-Feeds.ps1` once on each PC.
 - **Not on GitHub yet:** rename the folder to the kebab name (`contoso-app`), then from its parent folder run `New-Repo Contoso.App console -Push`; it only creates the GitHub repo and pushes.
 
 - **Private packages from your other repos:** once per package, GitHub > package > **Package settings > Manage Actions access > Add repository** (Read), so CI and Dependabot can restore it.

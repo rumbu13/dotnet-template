@@ -23,13 +23,13 @@ PowerShell 7 scripts for .NET 11 / C# 15 repos:
 3. Close the Terminal and open it again. From now on use the **PowerShell** tab (PowerShell 7, black icon), not *Windows PowerShell*.
    Tip: Terminal > **Settings > Default profile > PowerShell** makes it the default.
 
-### 2. Sign in to GitHub (the only login)
+### 2. Sign in to GitHub
 
 ```powershell
-gh auth login --web -s read:packages
+gh auth login --web
 ```
 
-Answer: **GitHub.com**, **HTTPS**, **Yes** (authenticate Git), then press Enter and confirm the code in the browser. `read:packages` lets NuGet read your own packages from GitHub Packages.
+Answer: **GitHub.com**, **HTTPS**, **Yes** (authenticate Git), then press Enter and confirm the code in the browser.
 
 If Git doesn't know who you are yet:
 
@@ -65,7 +65,8 @@ If PowerShell says the script *is not digitally signed*, run `Set-ExecutionPolic
 
 - **nuget.org** (`feed nuget.org`): no API key. Once per repo, sign in to nuget.org > your name > **Trusted Publishing** > **Add**: owner = the GitHub org/user, repository = the repo name, workflow file = `ci.yml`. If your nuget.org user name isn't the org name, set `nugetUser` in the repo's `release.json`.
 - **Homelab feed** (`feed local`): the first `local` repo asks for the feed URL (`https://.../v3/index.json`) and the first `local` release asks for its API key. Both are saved as user env vars (`NUGET_LOCAL_FEED`, `NUGET_LOCAL_API_KEY`).
-- **Another PC**: repeat steps 1 to 3. In each repo you cloned there, run `pwsh scripts\Connect-Feeds.ps1` once.
+- **Your own private packages** (from GitHub Packages): `pwsh scripts\Connect-Feeds.ps1` in the repo, once per PC. See *Your own packages* below.
+- **Another PC**: repeat steps 1 to 3. If you use your own private packages, run `pwsh scripts\Connect-Feeds.ps1` in one repo of each org (it asks for the token only the first time).
 
 ## New repo
 
@@ -110,7 +111,7 @@ Every type has an xUnit v3 test project (the library's is listed above). New-Rep
 
 Every repo restores `<Prefix>.*` packages (the first part of the name, e.g. `Contoso.*`) from the org's GitHub Packages, plus nuget.org or homelab if that's its feed. Add more prefixes in `nuget.config`. Just add the package in **Manage NuGet Packages**.
 
-- This PC: `New-Repo` gives NuGet your gh login (credentials in your user NuGet config, encrypted on Windows). After cloning on another PC, or if restore says 401, run `pwsh scripts\Connect-Feeds.ps1` once.
+- This PC: only when you use your own **private** packages, run `pwsh scripts\Connect-Feeds.ps1` once per PC (or when restore says 401). It opens GitHub's token page with only `read:packages` ticked: set *Expiration* to *No expiration*, click **Generate token**, paste it. It's saved for your Windows user and encrypted in your NuGet config, and covers every org; later repos pick it up automatically. (The gh login can't be used here: it renews itself every few hours and NuGet would keep a stale copy.)
 - CI and Dependabot: use GitHub's own token, no secrets. For a **private** package used by another repo, once per package: GitHub > package > **Package settings > Manage Actions access > Add repository** (Read). That one step covers both.
 
 ## App + library together
