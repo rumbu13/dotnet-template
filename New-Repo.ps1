@@ -47,6 +47,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
+# "New-Repo Foo.Bar library github public" means visibility, not an org called "public"
+if ($Org -in 'private', 'public') { $Visibility = $Org; $Org = $null }
+
 $repo = $Name.ToLowerInvariant().Replace('.', '-')
 $dest = Join-Path $Path $repo
 if (-not $Org -or $Push) {
@@ -160,7 +163,7 @@ else {
         $slnx += '  </Folder>'
     }
     $slnx += '</Solution>'
-    [IO.File]::WriteAllText((Join-Path $dest "$Name.slnx"), ($slnx -join "`n") + "`n")
+    [IO.File]::WriteAllText((Join-Path $dest "$Name.slnx"), ($slnx -join [Environment]::NewLine) + [Environment]::NewLine)
 
     # 5. Feeds for your own packages (Prefix.*): GitHub Packages always, plus nuget.org or homelab
     $config = Join-Path $dest 'nuget.config'
