@@ -1,55 +1,62 @@
 # dotnet-template
 
-Personal `dotnet new` templates for .NET 11 / C# 15, one GitHub repo per library or app.
-Feeds: **nuget.org** (read), **GitHub Packages** `rumbu13` (CI publishes on release), **homelab** BaGet `nuget.rumbu.ro` (pushed from your PC). One read token per PC, asked by `Setup.ps1`.
-Work projects use [smart-data-org/dotnet-templates](https://github.com/smart-data-org/dotnet-templates) instead.
+Two PowerShell 7 scripts for .NET 11 / C# 15 repos:
 
-| Template | Creates |
+| Command | Does |
 |---|---|
-| `rumbu-lib` | library + xUnit v3 tests; releases go to GitHub Packages and homelab |
-| `rumbu-app` | console app + xUnit v3 tests; releases are GitHub Releases with win/linux/macOS zips |
-
-Versions come from git tags (`v1.2.0`) via MinVer; never edit a version. Build settings come from the public `Rumbu.Build` package on nuget.org.
+| `New-Repo <Name> <type> [feed] [org] [visibility] [-Push]` | creates a local folder with git; `-Push` also creates the GitHub repo |
+| `scripts\Publish-Release.ps1 [feed] [-Bump minor\|major]` (inside a repo) | next version, GitHub release, publishes |
 
 ## Setup (once per PC)
 
-1. `winget install Microsoft.PowerShell GitHub.cli`, open a new terminal, `gh auth login`.
-2. `cd C:\git`, `gh repo clone rumbu13/dotnet-template`, then `pwsh dotnet-template\scripts\Setup.ps1`. It asks once for the BaGet ApiKey and a GitHub read token (it prints the link; on the page just click **Generate token**).
-3. VS: **Tools > External Tools... > Add**, one per row, **Use Output window** checked on all:
+1. `winget install Microsoft.PowerShell GitHub.cli Git.Git`, open a new terminal, `gh auth login`.
+2. `cd C:\git`, `gh repo clone rumbu13/dotnet-template`.
+3. Add `C:\git\dotnet-template` to your user `PATH` (Start > *Edit environment variables for your account*).
+4. Run `New-Repo` from a **PowerShell 7** terminal (Windows Terminal > PowerShell), not Windows PowerShell 5.
 
-   | Title | Command | Arguments | Initial directory | Prompt for arguments |
-   |---|---|---|---|---|
-   | Release | `C:\Program Files\PowerShell\7\pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Release.ps1" -Version` | `$(SolutionDir)` | yes |
-   | Work with library | `C:\Program Files\PowerShell\7\pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Dev.ps1" -Library` | `$(SolutionDir)` | yes |
-   | Push to homelab | `C:\Program Files\PowerShell\7\pwsh.exe` | `-NoProfile -File "$(SolutionDir)scripts\Push.ps1"` | `$(SolutionDir)` | |
+That's the only login. The homelab feed asks for its API key once, on the first `local` release.
 
-4. Restart VS.
+## New repo
 
-## Library
+```powershell
+cd C:\git
+New-Repo Serenity.Foo library                      # local only: C:\git\serenity-foo
+New-Repo Serenity.Foo library -Push                # same, plus private GitHub repo <you>/serenity-foo
+New-Repo Smart.Tool console github smart-data-org public -Push
+New-Repo Serenity.Foo library -Push                # later, on an existing local folder: only creates the GitHub repo
+```
 
-- New: **File > New > Project** > **Library repo**, name `Serenity.Foo`, location `C:\git`, tick **Place solution and project in the same directory**. Then **Git > Create Git Repository**: *Local only*, or *GitHub*, repository name `serenity-foo` (lowercase-dash), *Private* > **Create and Push**.
-- Daily: code, test, commit, push. CI builds and tests.
-- Release: **Tools > Release**, `1.2.0`. Tags and pushes; CI publishes `Serenity.Foo 1.2.0` to GitHub Packages, and the script pushes it to homelab.
-- Prerelease: **Tools > Push to homelab** (e.g. `1.2.1-alpha.0.3`).
+| Argument | Values | Default |
+|---|---|---|
+| Name | PascalCase dot name, used for projects and packages. Folder/repo = lowercase kebab (`Serenity.Foo` → `serenity-foo`) | |
+| type | `library` (lib + xUnit v3 tests + Playground console), `console`, `desktop` (Avalonia), `aspnet` | |
+| feed | `github` (GitHub Packages), `nuget.org`, `local` (homelab BaGet) | `github` |
+| org | any GitHub user or organization | your `gh` login |
+| visibility | `private`, `public` | `private` |
 
-## App
+The solution opens in Visual Studio. The feed is saved in `release.json`.
 
-- New: **File > New > Project** > **App repo**, then **Git > Create Git Repository** as above.
-- Daily: code, F5, test, commit, push. Add packages with **Manage NuGet Packages**.
-- Release: **Tools > Release**, `1.0.0`. CI creates a GitHub Release with the zips.
+## Release
 
-## App + library together
+From the repo folder (VS: **View > Terminal**):
 
-Repos sit side by side in `C:\git`. The app keeps a normal `<PackageReference Include="Serenity.Foo" />`.
+```powershell
+pwsh scripts\Publish-Release.ps1             # 0.1.0 first, then the next patch
+pwsh scripts\Publish-Release.ps1 -Bump minor
+pwsh scripts\Publish-Release.ps1 nuget.org   # override the saved feed once
+```
 
-- In the app: **Tools > Work with library**, `Serenity.Foo`. Opens `MyTool.Dev.slnx` (git-ignored) where the library is a project reference, so you edit and debug both.
-- Open `MyTool.slnx` to go back to the package.
-- Ship: release the library, bump it in the app's `Directory.Packages.props`, release the app.
+| | github / nuget.org | local |
+|---|---|---|
+| library | CI packs and pushes the package, creates the GitHub release | this PC pushes to homelab; GitHub release if the repo is on GitHub |
+| app | CI attaches win-x64, linux-x64, osx-arm64 zips to the GitHub release | this PC builds the zips into `artifacts\`; GitHub release if the repo is on GitHub |
 
-## Notes
+Versions come from git tags (`v1.2.3`, MinVer); never edit a version by hand.
 
-- Own package prefixes (`Rumbu.*`, `Serenity.*`, `Tranquility.*`) come only from your feeds; add more in `shared/nuget.config`.
-- GitHub CI can't reach homelab; it restores your packages from GitHub Packages.
-- Token renewal (only if you gave it an expiry): delete the `NUGET_READ_TOKEN` user env var, run `Setup.ps1` again, and update the secret in each repo.
-- Changing templates: edit, commit, push, then run `Setup.ps1` again.
-- Changing `Rumbu.Build`: edit `build/Rumbu.Build`, `pwsh scripts\Release.ps1 -Version x.y.z` here; Dependabot updates your repos.
+- GitHub Packages uses the workflow's own `GITHUB_TOKEN`: no secrets.
+- nuget.org uses trusted publishing: no API key. Once per repo, on nuget.org > **Trusted Publishing**, add the repo with workflow `ci.yml`. If your nuget.org user isn't the org name, change `nugetUser` in `release.json`.
+- CI can't reach homelab, so `local` publishes from this PC.
+
+## Add a type
+
+Add a folder under `templates` (e.g. `templates/worker`). Its files are copied over `templates/common`; `__Name__` in names and content becomes the dot name. Every type except `library` releases as an app (`src/<Name>` zipped per runtime).

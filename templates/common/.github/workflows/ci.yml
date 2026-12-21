@@ -1,0 +1,96 @@
+# Builds and tests every push. scripts/Publish-Release.ps1 starts the release job on a version tag.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      feed:
+        description: Where a library goes (github or nuget.org)
+        default: github
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # MinVer needs tags
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Drop homelab feed (not reachable from GitHub)
+        run: dotnet nuget remove source homelab || true
+      - run: dotnet test -c Release
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # GitHub release
+      packages: write   # GitHub Packages
+      id-token: write   # nuget.org trusted publishing
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Drop homelab feed (not reachable from GitHub)
+        run: dotnet nuget remove source homelab || true
+      - name: Read release.json
+        id: cfg
+        run: |
+          echo "kind=$(jq -r .kind release.json)" >> "$GITHUB_OUTPUT"
+          echo "project=$(jq -r .project release.json)" >> "$GITHUB_OUTPUT"
+          echo "runtimes=$(jq -r '.runtimes | join(" ")' release.json)" >> "$GITHUB_OUTPUT"
+          echo "nugetUser=$(jq -r .nugetUser release.json)" >> "$GITHUB_OUTPUT"
+      - run: dotnet test -c Release
+
+      - name: Pack library
+        if: steps.cfg.outputs.kind == 'library'
+        run: dotnet pack -c Release -o artifacts
+
+      - name: Push to GitHub Packages
+        if: steps.cfg.outputs.kind == 'library' && inputs.feed == 'github'
+        run: >
+          dotnet nuget push "artifacts/*.nupkg" --skip-duplicate
+          --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
+          --api-key "${{ secrets.GITHUB_TOKEN }}"
+
+      - name: Log in to nuget.org
+        id: nuget
+        if: steps.cfg.outputs.kind == 'library' && inputs.feed == 'nuget.org'
+        uses: NuGet/login@v1
+        with:
+          user: ${{ steps.cfg.outputs.nugetUser }}
+
+      - name: Push to nuget.org
+        if: steps.cfg.outputs.kind == 'library' && inputs.feed == 'nuget.org'
+        run: >
+          dotnet nuget push "artifacts/*.nupkg" --skip-duplicate
+          --source https://api.nuget.org/v3/index.json
+          --api-key "${{ steps.nuget.outputs.NUGET_API_KEY }}"
+
+      - name: Build app zips
+        if: steps.cfg.outputs.kind == 'app'
+        run: |
+          name=$(basename "${{ steps.cfg.outputs.project }}")
+          mkdir -p artifacts
+          for rid in ${{ steps.cfg.outputs.runtimes }}; do
+            dotnet publish "${{ steps.cfg.outputs.project }}" -c Release -r "$rid" --self-contained \
+              -p:PublishSingleFile=true -o "out/$rid"
+            (cd "out/$rid" && zip -qr "../../artifacts/$name-$GITHUB_REF_NAME-$rid.zip" .)
+          done
+
+      - name: Create GitHub release
+        run: gh release create "$GITHUB_REF_NAME" artifacts/* --verify-tag --generate-notes
