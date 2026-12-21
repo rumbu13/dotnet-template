@@ -1,11 +1,12 @@
 # dotnet-template
 
-Two PowerShell 7 scripts for .NET 11 / C# 15 repos:
+PowerShell 7 scripts for .NET 11 / C# 15 repos:
 
 | Command | Does |
 |---|---|
 | `New-Repo <Name> <type> [feed] [org] [visibility] [-Push]` | creates a local folder with git; `-Push` also creates the GitHub repo |
 | `scripts\Publish-Release.ps1 [feed] [-Bump minor\|major]` (inside a repo) | next version, GitHub release, publishes |
+| `scripts\Use-Library.ps1 <Lib.Name>[, ...]` (inside a repo) | work on the repo and your libraries together |
 
 ## First-time setup (once per PC)
 
@@ -94,6 +95,20 @@ Every repo restores `<Prefix>.*` packages (the first part of the name, e.g. `Ser
 
 - This PC: `New-Repo` gives NuGet your gh login (credentials in your user NuGet config, encrypted on Windows). After cloning on another PC, or if restore says 401, run `pwsh scripts\Connect-Feeds.ps1` once.
 - CI: uses its own `GITHUB_TOKEN`. For a **private** package used by another repo, once per package: GitHub > package > **Package settings > Manage Actions access > Add repository**.
+
+## App + library together
+
+From the app's folder (VS: **View > Terminal**):
+
+```powershell
+pwsh scripts\Use-Library.ps1 Serenity.Foo              # or several: Serenity.Foo, Serenity.Bar
+```
+
+- Opens `<App>.Dev.slnx`: your solution plus the library projects. Where the app references the `Serenity.Foo` package, it now uses the project, so you edit, debug and test both.
+- The library repo must be next to the app (`..\serenity-foo`); if it isn't, it's cloned from the same GitHub owner.
+- Open `<App>.slnx` to go back to the package. Both dev files are git-ignored, and CI always uses packages.
+- `pwsh scripts\Use-Library.ps1` with no name removes the dev solution.
+- To ship: release the library, update its version in the app's `Directory.Packages.props` (or **Manage NuGet Packages**), release the app.
 
 ## Release
 

@@ -1,0 +1,8 @@
+<Project>
+  <!--
+    App + library together: scripts\Use-Library.ps1 writes Dev.local.targets (git-ignored), which swaps
+    library PackageReferences for ProjectReferences. It applies only in <Name>.Dev.slnx; the normal solution and CI use packages.
+  -->
+  <Import Project="Dev.local.targets"
+          Condition="$(SolutionName.EndsWith('.Dev')) and Exists('$(MSBuildThisFileDirectory)Dev.local.targets')" />
+</Project>

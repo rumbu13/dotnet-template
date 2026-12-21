@@ -4,6 +4,12 @@
 
 Open `__Name__.slnx` in Visual Studio. Code, test, commit, push. CI builds and tests every push.
 
+## Work on a library at the same time
+
+```powershell
+pwsh scripts/Use-Library.ps1 Some.Library   # opens __Name__.Dev.slnx; open __Name__.slnx to go back
+```
+
 ## Release
 
 ```powershell

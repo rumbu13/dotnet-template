@@ -486,3 +486,7 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
+
+# Use-Library (local only)
+*.Dev.slnx
+Dev.local.targets
