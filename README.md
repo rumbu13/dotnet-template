@@ -99,7 +99,7 @@ New-Repo Contoso.Foo library -Push                # later, on an existing local 
 | `desktop` | Avalonia, cross-platform desktop | zips for win-x64, linux-x64, osx-arm64 |
 | `wpf` | WPF, Windows only (CI runs on Windows) | zips for win-x64, win-arm64 |
 
-Every type except `library` also gets a test project. The solution opens in Visual Studio. The feed is saved in `release.json`.
+Every type has an xUnit v3 test project (the library's is listed above). New-Repo opens the new solution in Visual Studio, and saves your feed choice in `release.json` so `Publish-Release` uses it by default.
 
 ## Your own packages
 
