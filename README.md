@@ -69,6 +69,9 @@ If PowerShell says the script *is not digitally signed*, run `Set-ExecutionPolic
 
 ## New repo
 
+Have an existing app or library? See [MIGRATE.md](MIGRATE.md).
+
+
 Repos are created in the current folder (or `-Path D:\src`). Keep them side by side, wherever you like.
 
 ```powershell
