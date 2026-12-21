@@ -68,4 +68,6 @@ Commit, then merge the `migrate` branch.
 - **Already on GitHub:** push as usual. On a new PC, run `pwsh scripts\Connect-Feeds.ps1` once.
 - **Not on GitHub yet:** rename the folder to the kebab name (`contoso-app`), then from its parent folder run `New-Repo Contoso.App console -Push`; it only creates the GitHub repo and pushes.
 
-Release as usual: `pwsh scripts\Publish-Release.ps1`.
+- **Private packages from your other repos:** once per package, GitHub > package > **Package settings > Manage Actions access > Add repository** (Read), so CI and Dependabot can restore it.
+
+Release as usual: `pwsh scripts\Publish-Release.ps1`. It runs the tests first and continues from the tag you set in step 6.
