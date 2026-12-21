@@ -3,6 +3,6 @@
   "feed": "__Feed__",
   "project": "src/__Name__",
   "runtimes": [ "win-x64", "linux-x64", "osx-arm64" ],
-  "localFeed": "https://nuget.rumbu.ro/v3/index.json",
+  "localFeed": "__LocalFeed__",
   "nugetUser": "__Org__"
 }

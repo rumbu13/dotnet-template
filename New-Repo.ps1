@@ -37,17 +37,22 @@ param(
     [switch] $Push,
 
     # Parent folder. Defaults to the current folder.
-    [string] $Path = (Get-Location).Path
+    [string] $Path = (Get-Location).Path,
+
+    # Homelab (BaGet) feed for -Feed local. Asked once and saved as NUGET_LOCAL_FEED.
+    [string] $LocalFeed = $env:NUGET_LOCAL_FEED
 )
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
-$LocalFeed = 'https://nuget.rumbu.ro/v3/index.json'
-
 $repo = $Name.ToLowerInvariant().Replace('.', '-')
 $dest = Join-Path $Path $repo
 if (-not $Org) { $Org = gh api user -q .login }
+if ($Feed -eq 'local' -and -not $LocalFeed) {
+    $LocalFeed = Read-Host 'Homelab NuGet feed URL, e.g. https://nuget.example.com/v3/index.json (asked once)'
+    if ($IsWindows) { [Environment]::SetEnvironmentVariable('NUGET_LOCAL_FEED', $LocalFeed, 'User') }
+}
 
 if (Test-Path $dest) {
     if (-not ($Push -and (Test-Path (Join-Path $dest '.git')))) { throw "$dest already exists." }
@@ -61,7 +66,7 @@ else {
         '__Year__'   = (Get-Date).Year
         '__Feed__'   = $Feed
         '__Kind__'   = $Type -eq 'library' ? 'library' : 'app'
-        '__LocalFeed__' = $LocalFeed
+        '__LocalFeed__' = $LocalFeed ?? ''
     }
     function Expand([string] $text) {
         foreach ($t in $tokens.GetEnumerator()) { $text = $text.Replace($t.Key, [string]$t.Value) }
@@ -76,31 +81,31 @@ else {
         }
     }
 
-    # 2. Homelab feed: restore your own packages (Prefix.*) from it too
-    if ($Feed -eq 'local') {
-        $config = Join-Path $dest 'nuget.config'
-        [IO.File]::WriteAllText($config, (Get-Content $config -Raw).Replace('  </packageSources>', @"
-    <add key="homelab" value="$LocalFeed" />
-  </packageSources>
-  <packageSourceMapping>
-    <packageSource key="nuget.org">
-      <package pattern="*" />
-    </packageSource>
-    <packageSource key="homelab">
-      <package pattern="$($tokens.__Prefix__).*" />
-    </packageSource>
-  </packageSourceMapping>
-"@))
+    # 2. Feeds for your own packages (Prefix.*): GitHub Packages always, plus nuget.org or homelab
+    $config = Join-Path $dest 'nuget.config'
+    $xml = Get-Content $config -Raw
+    $prefix = "      <package pattern=`"$($tokens.__Prefix__).*`" />"
+    if ($Feed -eq 'nuget.org') {
+        $xml = $xml.Replace("      <package pattern=`"*`" />", "      <package pattern=`"*`" />`n$prefix")
     }
+    if ($Feed -eq 'local') {
+        $xml = $xml.Replace('  </packageSources>', "    <add key=`"homelab`" value=`"$LocalFeed`" />`n  </packageSources>")
+        $xml = $xml.Replace('  </packageSourceMapping>', "    <packageSource key=`"homelab`">`n$prefix`n    </packageSource>`n  </packageSourceMapping>")
+    }
+    [IO.File]::WriteAllText($config, $xml)
 
     # 3. Local git repo
     git -C $dest init -q -b main
     git -C $dest add -A
     git -C $dest commit -q -m 'Initial commit'
     Write-Host "Created $dest" -ForegroundColor Green
+
+    # 4. Let NuGet on this PC read the org's GitHub Packages with your gh login
+    try { & (Join-Path $dest 'scripts/Connect-Feeds.ps1') }
+    catch { Write-Warning "Couldn't set up GitHub Packages: $_. Run scripts\Connect-Feeds.ps1 later." }
 }
 
-# 4. GitHub repo
+# 5. GitHub repo
 if ($Push) {
     gh repo create "$Org/$repo" "--$Visibility" --source $dest --remote origin --push
     Write-Host "Pushed to https://github.com/$Org/$repo" -ForegroundColor Green

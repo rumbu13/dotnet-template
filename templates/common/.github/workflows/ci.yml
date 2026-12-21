@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  packages: read   # restore your own packages from GitHub Packages
 
 jobs:
   build:
@@ -25,8 +26,11 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - name: Drop homelab feed (not reachable from GitHub)
-        run: dotnet nuget remove source homelab || true
+      - name: Feeds (homelab isn't reachable from GitHub)
+        run: |
+          dotnet nuget remove source homelab || true
+          dotnet nuget update source "github-${{ github.repository_owner }}" --username "${{ github.actor }}" \
+            --password "${{ secrets.GITHUB_TOKEN }}" --store-password-in-clear-text
       - run: dotnet test -c Release
 
   release:
@@ -45,8 +49,11 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - name: Drop homelab feed (not reachable from GitHub)
-        run: dotnet nuget remove source homelab || true
+      - name: Feeds (homelab isn't reachable from GitHub)
+        run: |
+          dotnet nuget remove source homelab || true
+          dotnet nuget update source "github-${{ github.repository_owner }}" --username "${{ github.actor }}" \
+            --password "${{ secrets.GITHUB_TOKEN }}" --store-password-in-clear-text
       - name: Read release.json
         id: cfg
         run: |

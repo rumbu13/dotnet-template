@@ -74,12 +74,14 @@ New-Item $artifacts -ItemType Directory | Out-Null
 
 if ($config.kind -eq 'library') {
     dotnet pack -c Release -o $artifacts
-    $key = $env:HOMELAB_NUGET_API_KEY
+    $source = $config.localFeed ? $config.localFeed : $env:NUGET_LOCAL_FEED
+    if (-not $source) { throw 'No homelab feed: set localFeed in release.json.' }
+    $key = $env:NUGET_LOCAL_API_KEY
     if (-not $key) {
         $key = Read-Host 'Homelab NuGet API key (asked once)' -MaskInput
-        if ($IsWindows) { [Environment]::SetEnvironmentVariable('HOMELAB_NUGET_API_KEY', $key, 'User') }
+        if ($IsWindows) { [Environment]::SetEnvironmentVariable('NUGET_LOCAL_API_KEY', $key, 'User') }
     }
-    dotnet nuget push (Join-Path $artifacts '*.nupkg') --source $config.localFeed --api-key $key --skip-duplicate
+    dotnet nuget push (Join-Path $artifacts '*.nupkg') --source $source --api-key $key --skip-duplicate
 }
 else {
     $name = Split-Path $config.project -Leaf

@@ -11,3 +11,7 @@ pwsh scripts/Publish-Release.ps1            # next patch, to the feed in release
 pwsh scripts/Publish-Release.ps1 nuget.org  # override the feed once
 pwsh scripts/Publish-Release.ps1 -Bump minor
 ```
+
+## New PC
+
+`gh auth login`, clone, then `pwsh scripts/Connect-Feeds.ps1` once so NuGet can read your GitHub Packages.
