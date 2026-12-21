@@ -15,10 +15,14 @@ permissions:
   contents: read
   packages: read   # restore your own packages from GitHub Packages
 
+defaults:
+  run:
+    shell: pwsh
+
 jobs:
   build:
     if: github.event_name != 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: __RunsOn__
     steps:
       - uses: actions/checkout@v7
         with:
@@ -28,14 +32,13 @@ jobs:
           global-json-file: global.json
       - name: Feeds (homelab isn't reachable from GitHub)
         run: |
-          dotnet nuget remove source homelab || true
-          dotnet nuget update source "github-${{ github.repository_owner }}" --username "${{ github.actor }}" \
-            --password "${{ secrets.GITHUB_TOKEN }}" --store-password-in-clear-text
+          dotnet nuget remove source homelab 2>$null
+          dotnet nuget update source "github-${{ github.repository_owner }}" --username "${{ github.actor }}" --password "${{ secrets.GITHUB_TOKEN }}" --store-password-in-clear-text
       - run: dotnet test -c Release
 
   release:
     if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
+    runs-on: __RunsOn__
     permissions:
       contents: write   # GitHub release
       packages: write   # GitHub Packages
@@ -51,28 +54,22 @@ jobs:
           global-json-file: global.json
       - name: Feeds (homelab isn't reachable from GitHub)
         run: |
-          dotnet nuget remove source homelab || true
-          dotnet nuget update source "github-${{ github.repository_owner }}" --username "${{ github.actor }}" \
-            --password "${{ secrets.GITHUB_TOKEN }}" --store-password-in-clear-text
+          dotnet nuget remove source homelab 2>$null
+          dotnet nuget update source "github-${{ github.repository_owner }}" --username "${{ github.actor }}" --password "${{ secrets.GITHUB_TOKEN }}" --store-password-in-clear-text
       - name: Read release.json
         id: cfg
         run: |
-          echo "kind=$(jq -r .kind release.json)" >> "$GITHUB_OUTPUT"
-          echo "project=$(jq -r .project release.json)" >> "$GITHUB_OUTPUT"
-          echo "runtimes=$(jq -r '.runtimes | join(" ")' release.json)" >> "$GITHUB_OUTPUT"
-          echo "nugetUser=$(jq -r .nugetUser release.json)" >> "$GITHUB_OUTPUT"
+          $c = Get-Content release.json -Raw | ConvertFrom-Json
+          "kind=$($c.kind)" >> $env:GITHUB_OUTPUT
+          "nugetUser=$($c.nugetUser)" >> $env:GITHUB_OUTPUT
       - run: dotnet test -c Release
 
-      - name: Pack library
-        if: steps.cfg.outputs.kind == 'library'
-        run: dotnet pack -c Release -o artifacts
+      - name: Build package or app zips
+        run: ./scripts/Publish-Release.ps1 -PackOnly
 
       - name: Push to GitHub Packages
         if: steps.cfg.outputs.kind == 'library' && inputs.feed == 'github'
-        run: >
-          dotnet nuget push "artifacts/*.nupkg" --skip-duplicate
-          --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
-          --api-key "${{ secrets.GITHUB_TOKEN }}"
+        run: dotnet nuget push "artifacts/*.nupkg" --skip-duplicate --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" --api-key "${{ secrets.GITHUB_TOKEN }}"
 
       - name: Log in to nuget.org
         id: nuget
@@ -83,21 +80,7 @@ jobs:
 
       - name: Push to nuget.org
         if: steps.cfg.outputs.kind == 'library' && inputs.feed == 'nuget.org'
-        run: >
-          dotnet nuget push "artifacts/*.nupkg" --skip-duplicate
-          --source https://api.nuget.org/v3/index.json
-          --api-key "${{ steps.nuget.outputs.NUGET_API_KEY }}"
-
-      - name: Build app zips
-        if: steps.cfg.outputs.kind == 'app'
-        run: |
-          name=$(basename "${{ steps.cfg.outputs.project }}")
-          mkdir -p artifacts
-          for rid in ${{ steps.cfg.outputs.runtimes }}; do
-            dotnet publish "${{ steps.cfg.outputs.project }}" -c Release -r "$rid" --self-contained \
-              -p:PublishSingleFile=true -o "out/$rid"
-            (cd "out/$rid" && zip -qr "../../artifacts/$name-$GITHUB_REF_NAME-$rid.zip" .)
-          done
+        run: dotnet nuget push "artifacts/*.nupkg" --skip-duplicate --source https://api.nuget.org/v3/index.json --api-key "${{ steps.nuget.outputs.NUGET_API_KEY }}"
 
       - name: Create GitHub release
-        run: gh release create "$GITHUB_REF_NAME" artifacts/* --verify-tag --generate-notes
+        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem artifacts -File).FullName --verify-tag --generate-notes

@@ -1,0 +1,7 @@
+<Window x:Class="__Name__.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:ClassModifier="internal"
+        Title="__Name__" Height="450" Width="800">
+    <TextBlock Text="Hello from __Name__!" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="24" />
+</Window>
