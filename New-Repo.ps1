@@ -111,12 +111,12 @@ else {
     # 3. Apply the shared settings: drop what Directory.Build.props sets, move package versions to Directory.Packages.props
     $versions = [ordered]@{}
     foreach ($csproj in Get-ChildItem $dest -Recurse -Filter *.csproj) {
-        [xml] $xml = Get-Content $csproj.FullName -Raw
-        $xml.PreserveWhitespace = $false
-        foreach ($node in @($xml.SelectNodes('//TargetFramework[not(contains(., "-"))] | //Nullable | //ImplicitUsings'))) {
+        [xml] $doc = Get-Content $csproj.FullName -Raw
+        $doc.PreserveWhitespace = $false
+        foreach ($node in @($doc.SelectNodes('//TargetFramework[not(contains(., "-"))] | //Nullable | //ImplicitUsings'))) {
             $node.ParentNode.RemoveChild($node) | Out-Null
         }
-        foreach ($ref in @($xml.SelectNodes('//PackageReference[@Version]'))) {
+        foreach ($ref in @($doc.SelectNodes('//PackageReference[@Version]'))) {
             $version = $ref.GetAttribute('Version')
             if ($version.Contains('*')) {   # floating (e.g. 9.*): pin the newest matching stable version
                 $all = (Invoke-RestMethod "https://api.nuget.org/v3-flatcontainer/$($ref.Include.ToLowerInvariant())/index.json").versions
@@ -126,15 +126,15 @@ else {
             $ref.RemoveAttribute('Version')
         }
         if ($csproj.BaseName -eq $Name -and $kind -eq 'library') {
-            $group = $xml.Project.AppendChild($xml.CreateElement('PropertyGroup'))
+            $group = $doc.Project.AppendChild($doc.CreateElement('PropertyGroup'))
             foreach ($p in @{ IsPackable = 'true'; GenerateDocumentationFile = 'true'; PackageReadmeFile = 'README.md' }.GetEnumerator()) {
-                $group.AppendChild($xml.CreateElement($p.Key)).InnerText = $p.Value
+                $group.AppendChild($doc.CreateElement($p.Key)).InnerText = $p.Value
             }
-            $readme = $xml.Project.AppendChild($xml.CreateElement('ItemGroup')).AppendChild($xml.CreateElement('None'))
+            $readme = $doc.Project.AppendChild($doc.CreateElement('ItemGroup')).AppendChild($doc.CreateElement('None'))
             $readme.SetAttribute('Include', '..\..\README.md'); $readme.SetAttribute('Pack', 'true'); $readme.SetAttribute('PackagePath', '\')
         }
-        foreach ($empty in @($xml.SelectNodes('//PropertyGroup[not(*)] | //ItemGroup[not(*)]'))) { $empty.ParentNode.RemoveChild($empty) | Out-Null }
-        $xml.Save($csproj.FullName)
+        foreach ($empty in @($doc.SelectNodes('//PropertyGroup[not(*)] | //ItemGroup[not(*)]'))) { $empty.ParentNode.RemoveChild($empty) | Out-Null }
+        $doc.Save($csproj.FullName)
     }
     $packagesProps = Join-Path $dest 'Directory.Packages.props'
     $lines = $versions.GetEnumerator() | ForEach-Object { "    <PackageVersion Include=`"$($_.Key)`" Version=`"$($_.Value)`" />" }
@@ -164,16 +164,16 @@ else {
 
     # 5. Feeds for your own packages (Prefix.*): GitHub Packages always, plus nuget.org or homelab
     $config = Join-Path $dest 'nuget.config'
-    $xml = Get-Content $config -Raw
+    $nugetConfig = Get-Content $config -Raw
     $prefix = "      <package pattern=`"$($tokens.__Prefix__).*`" />"
     if ($Feed -eq 'nuget.org') {
-        $xml = $xml.Replace("      <package pattern=`"*`" />", "      <package pattern=`"*`" />`n$prefix")
+        $nugetConfig = $nugetConfig.Replace("      <package pattern=`"*`" />", "      <package pattern=`"*`" />`n$prefix")
     }
     if ($Feed -eq 'local') {
-        $xml = $xml.Replace('  </packageSources>', "    <add key=`"homelab`" value=`"$LocalFeed`" />`n  </packageSources>")
-        $xml = $xml.Replace('  </packageSourceMapping>', "    <packageSource key=`"homelab`">`n$prefix`n    </packageSource>`n  </packageSourceMapping>")
+        $nugetConfig = $nugetConfig.Replace('  </packageSources>', "    <add key=`"homelab`" value=`"$LocalFeed`" />`n  </packageSources>")
+        $nugetConfig = $nugetConfig.Replace('  </packageSourceMapping>', "    <packageSource key=`"homelab`">`n$prefix`n    </packageSource>`n  </packageSourceMapping>")
     }
-    [IO.File]::WriteAllText($config, $xml)
+    [IO.File]::WriteAllText($config, $nugetConfig)
 
     # 6. Local git repo
     git -C $dest init -q -b main
