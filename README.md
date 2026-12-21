@@ -109,7 +109,7 @@ Every type has an xUnit v3 test project (the library's is listed above). New-Rep
 Every repo restores `<Prefix>.*` packages (the first part of the name, e.g. `Contoso.*`) from the org's GitHub Packages, plus nuget.org or homelab if that's its feed. Add more prefixes in `nuget.config`. Just add the package in **Manage NuGet Packages**.
 
 - This PC: `New-Repo` gives NuGet your gh login (credentials in your user NuGet config, encrypted on Windows). After cloning on another PC, or if restore says 401, run `pwsh scripts\Connect-Feeds.ps1` once.
-- CI: uses its own `GITHUB_TOKEN`. For a **private** package used by another repo, once per package: GitHub > package > **Package settings > Manage Actions access > Add repository**.
+- CI and Dependabot: use GitHub's own token, no secrets. For a **private** package used by another repo, once per package: GitHub > package > **Package settings > Manage Actions access > Add repository** (Read). That one step covers both.
 
 ## App + library together
 
