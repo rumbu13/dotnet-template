@@ -1,0 +1,8 @@
+{
+  "kind": "__Kind__",
+  "feed": "__Feed__",
+  "project": "src/__Name__",
+  "runtimes": [ "win-x64", "linux-x64", "osx-arm64" ],
+  "localFeed": "__LocalFeed__",
+  "nugetUser": "__Org__"
+}
