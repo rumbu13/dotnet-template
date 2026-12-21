@@ -20,4 +20,4 @@ pwsh scripts/Publish-Release.ps1 -Bump minor
 
 ## New PC
 
-`gh auth login`, clone, then `pwsh scripts/Connect-Feeds.ps1` once so NuGet can read your GitHub Packages.
+`gh auth login`, clone. If the repo uses your own private packages, run `pwsh scripts/Connect-Feeds.ps1` once.

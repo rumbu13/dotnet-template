@@ -54,7 +54,7 @@ $repo = $Name.ToLowerInvariant().Replace('.', '-')
 $dest = Join-Path $Path $repo
 if (-not $Org -or $Push) {
     try { gh auth status *> $null }
-    catch { throw 'Install GitHub CLI and sign in first: gh auth login --web -s read:packages' }
+    catch { throw 'Install GitHub CLI and sign in first: gh auth login --web' }
 }
 if (-not $Org) { $Org = gh api user -q .login }
 if ($Feed -eq 'local' -and -not $LocalFeed) {
@@ -184,9 +184,9 @@ else {
     git -C $dest commit -q -m 'Initial commit'
     Write-Host "Created $dest" -ForegroundColor Green
 
-    # 7. Let NuGet on this PC read the org's GitHub Packages with your gh login
-    try { & (Join-Path $dest 'scripts/Connect-Feeds.ps1') }
-    catch { Write-Warning "Couldn't set up GitHub Packages: $_. Run scripts\Connect-Feeds.ps1 later." }
+    # 7. If you saved a packages token earlier (Connect-Feeds), let NuGet use it for this org's feed too
+    try { & (Join-Path $dest 'scripts/Connect-Feeds.ps1') -NoPrompt }
+    catch { Write-Warning "Couldn't set up GitHub Packages: $_. Run scripts\Connect-Feeds.ps1 when you need your own packages." }
 }
 
 # 8. GitHub repo
