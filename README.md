@@ -7,13 +7,64 @@ Two PowerShell 7 scripts for .NET 11 / C# 15 repos:
 | `New-Repo <Name> <type> [feed] [org] [visibility] [-Push]` | creates a local folder with git; `-Push` also creates the GitHub repo |
 | `scripts\Publish-Release.ps1 [feed] [-Bump minor\|major]` (inside a repo) | next version, GitHub release, publishes |
 
-## Setup (once per PC)
+## First-time setup (once per PC)
 
-1. `winget install Microsoft.PowerShell GitHub.cli Git.Git`, open a new terminal, `gh auth login`.
-2. Clone this repo anywhere (e.g. `gh repo clone rumbu13/dotnet-template`) and add its folder to your user `PATH` (Start > *Edit environment variables for your account*).
-3. Run `New-Repo` from a **PowerShell 7** terminal (Windows Terminal > PowerShell), not Windows PowerShell 5.
+### 1. Install the tools
 
-That's the only login. The first repo asks the browser once to let gh read packages. A homelab feed (`local`) asks for its URL and API key once.
+1. **Visual Studio 2026** with the workloads **.NET desktop development** and **ASP.NET and web development** (they include the .NET 11 SDK).
+   Optional, for `desktop` repos: **Extensions > Manage Extensions**, install **Avalonia for Visual Studio** (XAML previewer).
+2. Open **Terminal** (Windows key, type *Terminal*) and run:
+
+   ```powershell
+   winget install Microsoft.PowerShell GitHub.cli Git.Git
+   ```
+
+3. Close the Terminal and open it again. From now on use the **PowerShell** tab (PowerShell 7, black icon), not *Windows PowerShell*.
+   Tip: Terminal > **Settings > Default profile > PowerShell** makes it the default.
+
+### 2. Sign in to GitHub (the only login)
+
+```powershell
+gh auth login --web -s read:packages
+```
+
+Answer: **GitHub.com**, **HTTPS**, **Yes** (authenticate Git), then press Enter and confirm the code in the browser. `read:packages` lets NuGet read your own packages from GitHub Packages.
+
+If Git doesn't know who you are yet:
+
+```powershell
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
+### 3. Get the scripts
+
+1. Pick the folder for your repos, e.g. `C:\git`, and clone this repo into it:
+
+   ```powershell
+   mkdir C:\git -Force; cd C:\git
+   gh repo clone rumbu13/dotnet-template
+   ```
+
+2. Put `New-Repo` on your PATH: Windows key, type *environment*, open **Edit environment variables for your account**, select **Path** > **Edit** > **New**, enter `C:\git\dotnet-template`, **OK**, **OK**.
+3. Close the Terminal and open it again.
+
+### 4. Check it works
+
+```powershell
+cd C:\git
+New-Repo Hello.World console
+```
+
+`C:\git\hello-world` is created and opens in Visual Studio; press **F5**. Delete the folder when you're done.
+
+If PowerShell says the script *is not digitally signed*, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
+
+### Optional, only when you need them
+
+- **nuget.org** (`feed nuget.org`): no API key. Once per repo, sign in to nuget.org > your name > **Trusted Publishing** > **Add**: owner = the GitHub org/user, repository = the repo name, workflow file = `ci.yml`. If your nuget.org user name isn't the org name, set `nugetUser` in the repo's `release.json`.
+- **Homelab feed** (`feed local`): the first `local` repo asks for the feed URL (`https://.../v3/index.json`) and the first `local` release asks for its API key. Both are saved as user env vars (`NUGET_LOCAL_FEED`, `NUGET_LOCAL_API_KEY`).
+- **Another PC**: repeat steps 1 to 3. In each repo you cloned there, run `pwsh scripts\Connect-Feeds.ps1` once.
 
 ## New repo
 
@@ -62,8 +113,8 @@ pwsh scripts\Publish-Release.ps1 nuget.org   # override the saved feed once
 Versions come from git tags (`v1.2.3`, MinVer); never edit a version by hand.
 
 - GitHub Packages uses the workflow's own `GITHUB_TOKEN`: no secrets.
-- nuget.org uses trusted publishing: no API key. Once per repo, on nuget.org > **Trusted Publishing**, add the repo with workflow `ci.yml`. If your nuget.org user isn't the org name, change `nugetUser` in `release.json`.
-- CI can't reach homelab, so `local` publishes from this PC. Its URL is `NUGET_LOCAL_FEED` (or `-LocalFeed`), its key `NUGET_LOCAL_API_KEY`; both user env vars are asked once.
+- nuget.org uses trusted publishing: no API key (see *Optional* in the setup).
+- CI can't reach homelab, so `local` publishes from this PC.
 
 ## Add a type
 
