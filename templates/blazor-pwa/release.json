@@ -1,0 +1,9 @@
+{
+  "kind": "__Kind__",
+  "os": "ubuntu-latest",
+  "feed": "__Feed__",
+  "project": "src/__Name__",
+  "runtimes": [],
+  "localFeed": "__LocalFeed__",
+  "nugetUser": "__Org__"
+}

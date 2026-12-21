@@ -82,12 +82,24 @@ New-Repo Contoso.Foo library -Push                # later, on an existing local 
 | Argument | Values | Default |
 |---|---|---|
 | Name | PascalCase dot name, used for projects and packages. Folder/repo = lowercase kebab (`Contoso.Foo` → `contoso-foo`) | |
-| type | `library` (lib + xUnit v3 tests + Playground console), `console`, `desktop` (Avalonia), `aspnet` | |
+| type | see the table below | |
 | feed | `github` (GitHub Packages), `nuget.org`, `local` (homelab BaGet) | `github` |
 | org | any GitHub user or organization | your `gh` login |
 | visibility | `private`, `public` | `private` |
 
-The solution opens in Visual Studio. The feed is saved in `release.json`.
+| Type | Creates | Release |
+|---|---|---|
+| `library` | class library + xUnit v3 tests + Playground console | NuGet package |
+| `console` | console app | zips for win-x64, linux-x64, osx-arm64 |
+| `worker` | background service (runs as a Windows or systemd service) | same |
+| `aspnet` | ASP.NET Core minimal API | same |
+| `blazor-server` | Blazor Web App, interactive server | same |
+| `mudblazor` | Blazor Server with MudBlazor components | same |
+| `blazor-pwa` | Blazor WebAssembly, installable and offline (static files) | one zip of static files, host anywhere |
+| `desktop` | Avalonia, cross-platform desktop | zips for win-x64, linux-x64, osx-arm64 |
+| `wpf` | WPF, Windows only (CI runs on Windows) | zips for win-x64, win-arm64 |
+
+Every type except `library` also gets a test project. The solution opens in Visual Studio. The feed is saved in `release.json`.
 
 ## Your own packages
 
@@ -133,4 +145,4 @@ Versions come from git tags (`v1.2.3`, MinVer); never edit a version by hand.
 
 ## Add a type
 
-Add a folder under `templates` (e.g. `templates/worker`). Its files are copied over `templates/common`; `__Name__` in names and content becomes the dot name. Every type except `library` releases as an app (`src/<Name>` zipped per runtime).
+Add a folder under `templates` (e.g. `templates/worker`). Its files are copied over `templates/common`; `__Name__` in names and content becomes the dot name. Every type except `library` releases as an app: `src/<Name>` zipped per runtime in its `release.json` (no runtimes: one zip). A type can bring its own `release.json` (runtimes, `os` for CI) and `Directory.Packages.props`.

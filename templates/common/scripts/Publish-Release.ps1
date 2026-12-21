@@ -4,8 +4,8 @@
     Releases this repo: tags the next version, publishes it and creates a GitHub release.
 .DESCRIPTION
     Libraries go to the feed: github (GitHub Packages, by CI), nuget.org (by CI) or local (homelab, from this PC).
-    Apps get zipped builds for each runtime in release.json: attached to the GitHub release by CI,
-    or built on this PC into .\artifacts when the feed is local.
+    Apps get zipped builds (one per runtime in release.json, or one for a static web app): attached to the
+    GitHub release by CI, or built on this PC into .\artifacts when the feed is local.
 .EXAMPLE
     pwsh scripts/Publish-Release.ps1
 .EXAMPLE
@@ -18,7 +18,10 @@ param(
     [string] $Feed,
 
     [ValidateSet('patch', 'minor', 'major')]
-    [string] $Bump = 'patch'
+    [string] $Bump = 'patch',
+
+    # Only build .\artifacts for the current tag (used by CI).
+    [switch] $PackOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -27,6 +30,32 @@ Set-Location (Join-Path $PSScriptRoot '..')
 
 $config = Get-Content release.json -Raw | ConvertFrom-Json
 if (-not $Feed) { $Feed = $config.feed }
+$artifacts = Join-Path (Get-Location) 'artifacts'
+
+# Library: the .nupkg. App: a zip per runtime in release.json, or one zip when there are none (static web app).
+function Build-Artifacts([string] $tag) {
+    Remove-Item $artifacts -Recurse -Force -ErrorAction Ignore
+    New-Item $artifacts -ItemType Directory | Out-Null
+    if ($config.kind -eq 'library') {
+        dotnet pack -c Release -o $artifacts
+        return
+    }
+    $name = Split-Path $config.project -Leaf
+    $targets = $config.runtimes ? $config.runtimes : @('')
+    foreach ($rid in $targets) {
+        $out = Join-Path $artifacts "out-$rid"
+        $ridArgs = $rid ? @('-r', $rid, '--self-contained', '-p:PublishSingleFile=true') : @()
+        dotnet publish $config.project -c Release @ridArgs -o $out
+        $zip = $rid ? "$name-$tag-$rid.zip" : "$name-$tag.zip"
+        Compress-Archive -Path (Join-Path $out '*') -DestinationPath (Join-Path $artifacts $zip)
+        Remove-Item $out -Recurse -Force
+    }
+}
+
+if ($PackOnly) {
+    Build-Artifacts (git describe --tags --abbrev=0)
+    return
+}
 
 # 1. Checks
 if (git status --porcelain) { throw 'Commit your changes first.' }
@@ -68,12 +97,8 @@ if ($Feed -ne 'local') {
 }
 
 # 4b. This PC publishes (feed: local)
-$artifacts = Join-Path (Get-Location) 'artifacts'
-Remove-Item $artifacts -Recurse -Force -ErrorAction Ignore
-New-Item $artifacts -ItemType Directory | Out-Null
-
+Build-Artifacts $tag
 if ($config.kind -eq 'library') {
-    dotnet pack -c Release -o $artifacts
     $source = $config.localFeed ? $config.localFeed : $env:NUGET_LOCAL_FEED
     if (-not $source) { throw 'No homelab feed: set localFeed in release.json.' }
     $key = $env:NUGET_LOCAL_API_KEY
@@ -82,15 +107,6 @@ if ($config.kind -eq 'library') {
         if ($IsWindows) { [Environment]::SetEnvironmentVariable('NUGET_LOCAL_API_KEY', $key, 'User') }
     }
     dotnet nuget push (Join-Path $artifacts '*.nupkg') --source $source --api-key $key --skip-duplicate
-}
-else {
-    $name = Split-Path $config.project -Leaf
-    foreach ($rid in $config.runtimes) {
-        $out = Join-Path $artifacts $rid
-        dotnet publish $config.project -c Release -r $rid --self-contained -p:PublishSingleFile=true -o $out
-        Compress-Archive -Path (Join-Path $out '*') -DestinationPath (Join-Path $artifacts "$name-$tag-$rid.zip")
-        Remove-Item $out -Recurse -Force
-    }
 }
 
 if ($hasRemote) {

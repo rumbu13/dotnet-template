@@ -77,9 +77,16 @@ else {
         foreach ($file in Get-ChildItem $root -Recurse -File -Force) {
             $target = Join-Path $dest (Expand ([IO.Path]::GetRelativePath($root, $file.FullName)))
             New-Item (Split-Path $target) -ItemType Directory -Force | Out-Null
-            [IO.File]::WriteAllText($target, (Expand ([IO.File]::ReadAllText($file.FullName))))
+            $bytes = [IO.File]::ReadAllBytes($file.FullName)
+            if ($bytes -contains 0) { [IO.File]::WriteAllBytes($target, $bytes) }   # binary, e.g. an icon
+            else { [IO.File]::WriteAllText($target, (Expand ([IO.File]::ReadAllText($file.FullName)))) }
         }
     }
+
+    # CI runs on the OS the type asks for in release.json (WPF needs Windows)
+    $ci = Join-Path $dest '.github/workflows/ci.yml'
+    $os = (Get-Content (Join-Path $dest 'release.json') -Raw | ConvertFrom-Json).os
+    [IO.File]::WriteAllText($ci, (Get-Content $ci -Raw).Replace('__RunsOn__', $os))
 
     # 2. Feeds for your own packages (Prefix.*): GitHub Packages always, plus nuget.org or homelab
     $config = Join-Path $dest 'nuget.config'
