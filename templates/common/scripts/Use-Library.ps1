@@ -3,13 +3,13 @@
 .SYNOPSIS
     Works on this repo and your libraries together: opens <Name>.Dev.slnx, where the libraries are projects instead of packages.
 .DESCRIPTION
-    Each library repo must sit next to this one (Serenity.Foo -> ..\serenity-foo); if it's missing it is cloned from the same GitHub owner.
+    Each library repo must sit next to this one (Contoso.Foo -> ..\contoso-foo); if it's missing it is cloned from the same GitHub owner.
     Both files it writes are git-ignored. The normal solution, and CI, keep using the NuGet packages.
     Run it without names to remove the dev solution.
 .EXAMPLE
-    pwsh scripts/Use-Library.ps1 Serenity.Foo
+    pwsh scripts/Use-Library.ps1 Contoso.Foo
 .EXAMPLE
-    pwsh scripts/Use-Library.ps1 Serenity.Foo, Serenity.Bar
+    pwsh scripts/Use-Library.ps1 Contoso.Foo, Contoso.Bar
 #>
 param(
     [Parameter(Position = 0)]
