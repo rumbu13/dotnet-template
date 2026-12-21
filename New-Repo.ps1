@@ -48,6 +48,10 @@ $PSNativeCommandUseErrorActionPreference = $true
 
 $repo = $Name.ToLowerInvariant().Replace('.', '-')
 $dest = Join-Path $Path $repo
+if (-not $Org -or $Push) {
+    try { gh auth status *> $null }
+    catch { throw 'Install GitHub CLI and sign in first: gh auth login --web -s read:packages' }
+}
 if (-not $Org) { $Org = gh api user -q .login }
 if ($Feed -eq 'local' -and -not $LocalFeed) {
     $LocalFeed = Read-Host 'Homelab NuGet feed URL, e.g. https://nuget.example.com/v3/index.json (asked once)'

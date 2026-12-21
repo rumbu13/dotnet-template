@@ -140,6 +140,8 @@ pwsh scripts\Publish-Release.ps1 nuget.org   # override the saved feed once
 | library | CI packs and pushes the package, creates the GitHub release | this PC pushes to homelab; GitHub release if the repo is on GitHub |
 | app | CI attaches win-x64, linux-x64, osx-arm64 zips to the GitHub release | this PC builds the zips into `artifacts\`; GitHub release if the repo is on GitHub |
 
+It first gets the latest commits and tags from GitHub (so releases from another PC count), refuses if this commit is already released, and runs the tests before it tags anything.
+
 Versions come from git tags (`v1.2.3`, MinVer); never edit a version by hand.
 
 - GitHub Packages uses the workflow's own `GITHUB_TOKEN`: no secrets.
